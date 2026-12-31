@@ -24,6 +24,7 @@ import {
   MARKETS,
   PART_CATEGORIES,
   RENTAL_OPTIONS,
+  TOTAL_DELIVERY_PHOTOS,
 } from './data/catalog';
 import {
   BrandIcon,
@@ -32,11 +33,18 @@ import {
   PaymentBadgeIcon,
   YambuLogo,
 } from './components/BrandMark';
-import { CommercialForms, type FormTabKey } from './components/CommercialForms';
-import { ReviewsSection } from './components/ReviewsSection';
-import { LegalModal, LightboxModal, WhatsAppModal } from './components/Modals';
 import {
+  CommercialForms,
+  type FormSubmissionPayload,
+  type FormTabKey,
+} from './components/CommercialForms';
+import { DeliveriesShowcase } from './components/DeliveriesShowcase';
+import { ReviewsSection } from './components/ReviewsSection';
+import { LegalModal, WhatsAppModal } from './components/Modals';
+import {
+  LuminousBeamDivider,
   MagneticButton,
+  PerspectiveTiltFrame,
   ScrollIndicator,
   ScrollProgressBar,
   SpotlightCard,
@@ -45,8 +53,6 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 const Corridor3D = lazy(() => import('./components/Corridor3D'));
-
-type GalleryFilter = 'all' | 'berline' | 'utilitaire';
 
 const NAV_ITEMS = [
   { href: '#vehicules', id: 'vehicules', label: 'Marchés' },
@@ -81,22 +87,17 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeNavId, setActiveNavId] = useState<string>('');
-  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
   const [activeCorridorStep, setActiveCorridorStep] = useState(0);
   const [corridorJump, setCorridorJump] = useState<{ stepIdx: number; nonce: number } | null>(null);
   const [shouldMount3D, setShouldMount3D] = useState(false);
 
   const [formTab, setFormTab] = useState<FormTabKey>('vehicule');
   const [prefillBrand, setPrefillBrand] = useState('');
+  const [prefillModel, setPrefillModel] = useState('');
   const [prefillCountry, setPrefillCountry] = useState('');
   const [prefillPart, setPrefillPart] = useState('');
 
-  const [waMessage, setWaMessage] = useState<string | null>(null);
-  const [lightboxItem, setLightboxItem] = useState<{
-    src: string;
-    caption: string;
-    alt: string;
-  } | null>(null);
+  const [waPayload, setWaPayload] = useState<FormSubmissionPayload | null>(null);
   const [legalOpen, setLegalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -104,8 +105,9 @@ export default function App() {
   const appRootRef = useRef<HTMLDivElement | null>(null);
   const transportSectionRef = useRef<HTMLElement | null>(null);
   const marketsCounterRef = useRef<HTMLSpanElement | null>(null);
+  const deliveredCounterRef = useRef<HTMLSpanElement | null>(null);
 
-  // Sync dynamic canonical URL in browser
+  // Sync dynamic canonical URL & og:url in browser
   useEffect(() => {
     const canonicalUrl = window.location.origin + window.location.pathname;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
@@ -115,6 +117,14 @@ export default function App() {
       document.head.appendChild(canonical);
     }
     canonical.href = canonicalUrl;
+
+    let ogUrl = document.querySelector('meta[property="og:url"]') as HTMLMetaElement | null;
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = canonicalUrl;
   }, []);
 
   // Smart sticky navbar compression on scroll (updates state only on threshold crossing)
@@ -199,47 +209,85 @@ export default function App() {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // 1. HERO TIMELINE (WEBLOVED sequenced reveal + SANS LIMITES masked wipe & counter)
+      // 1. HERO TIMELINE (WEBLOVED sequenced reveal + SANS LIMITES focus-lock & counters)
       const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       heroTl
-        .from('[data-hero-eyebrow]', { y: 14, opacity: 0, duration: 0.5 })
+        .from('[data-hero-eyebrow]', {
+          y: 14,
+          opacity: 0,
+          filter: 'blur(4px)',
+          duration: 0.52,
+          clearProps: 'filter,transform,opacity',
+        })
         .from(
           '[data-hero-line]',
-          { yPercent: 108, opacity: 0, duration: 0.72, stagger: 0.09 },
+          {
+            yPercent: 108,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.09,
+            clearProps: 'transform,opacity',
+          },
           '-=0.3',
         )
-        .from('[data-hero-copy]', { y: 18, opacity: 0, duration: 0.58 }, '-=0.42')
+        .from(
+          '[data-hero-copy]',
+          { y: 18, opacity: 0, duration: 0.58, clearProps: 'transform,opacity' },
+          '-=0.42',
+        )
         .from(
           '[data-hero-cta]',
-          { y: 16, opacity: 0, duration: 0.5, stagger: 0.08 },
+          { y: 16, opacity: 0, duration: 0.5, stagger: 0.08, clearProps: 'transform,opacity' },
           '-=0.38',
         )
         .fromTo(
           '[data-hero-frame]',
-          { clipPath: 'inset(0% 0% 100% 0% round 16px)', opacity: 0.4 },
-          { clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1, duration: 0.92, ease: 'power4.out' },
+          { clipPath: 'inset(0% 0% 100% 0% round 16px)', opacity: 0.45 },
+          {
+            clipPath: 'inset(0% 0% 0% 0% round 16px)',
+            opacity: 1,
+            duration: 0.92,
+            ease: 'power4.out',
+            clearProps: 'clipPath',
+          },
           0.14,
         )
         .fromTo(
           '[data-hero-img]',
-          { scale: 1.1 },
+          { scale: 1.09 },
           { scale: 1.0, duration: 1.15, ease: 'power3.out' },
           0.14,
         )
         .from(
           '[data-hero-kpi]',
-          { y: 18, opacity: 0, duration: 0.52, stagger: 0.07 },
+          { y: 18, opacity: 0, duration: 0.52, stagger: 0.07, clearProps: 'transform,opacity' },
           '-=0.55',
         );
 
-      // Animated "8 marchés" counter (SANS LIMITES pattern)
+      // Animated kinetic counters (SANS LIMITES pattern — strictly verifiable live totals)
+      if (deliveredCounterRef.current) {
+        const deliveredObj = { val: 1 };
+        const totalDelivered = DELIVERED_VEHICLES.length;
+        gsap.to(deliveredObj, {
+          val: totalDelivered,
+          duration: 1.25,
+          delay: 0.3,
+          ease: 'power2.out',
+          onUpdate: () => {
+            if (deliveredCounterRef.current) {
+              deliveredCounterRef.current.textContent = String(Math.round(deliveredObj.val));
+            }
+          },
+        });
+      }
+
       if (marketsCounterRef.current) {
         const counterObj = { val: 1 };
         gsap.to(counterObj, {
           val: 8,
           duration: 1.15,
-          delay: 0.35,
+          delay: 0.38,
           ease: 'power2.out',
           onUpdate: () => {
             if (marketsCounterRef.current) {
@@ -264,14 +312,15 @@ export default function App() {
         });
       });
 
-      // 3. SECTION HEADINGS & EDITORIAL LINE REVEALS
+      // 3. SECTION HEADINGS — FOCUS-LOCK REVEAL (SANS LIMITES blur-to-sharp) & EDITORIAL LINES
       gsap.utils.toArray<HTMLElement>('[data-reveal-head]').forEach((el) => {
         gsap.from(el, {
-          y: 26,
+          y: 22,
           opacity: 0,
-          duration: 0.72,
+          filter: 'blur(5px)',
+          duration: 0.68,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'transform,opacity,filter',
           scrollTrigger: {
             trigger: el,
             start: 'top 87%',
@@ -347,6 +396,13 @@ export default function App() {
 
   const handleSelectBrand = (brand: string) => {
     setPrefillBrand(brand);
+    setPrefillModel('');
+    scrollToForm('vehicule');
+  };
+
+  const handleOrderSimilarVehicle = (brand: string, model: string) => {
+    setPrefillBrand(brand);
+    setPrefillModel(model);
     scrollToForm('vehicule');
   };
 
@@ -365,17 +421,13 @@ export default function App() {
       type === 'location'
         ? "Bonjour YAMBU'S BUSINESS SARL, je souhaite réserver un véhicule en location (Likasi / Lubumbashi / Kolwezi)."
         : "Bonjour YAMBU'S BUSINESS SARL, je souhaite obtenir des informations sur vos services automobiles.";
-    setWaMessage(text);
+    setWaPayload({ message: text, attachments: [] });
   };
 
   const handleCorridorStepClick = (idx: number) => {
     setActiveCorridorStep(idx);
     setCorridorJump({ stepIdx: idx, nonce: Date.now() });
   };
-
-  const filteredVehicles = DELIVERED_VEHICLES.filter((v) =>
-    galleryFilter === 'all' ? true : v.category === galleryFilter,
-  );
 
   return (
     <LazyMotion features={domMax} strict>
@@ -533,24 +585,22 @@ export default function App() {
 
         <main>
           {/* ===================================================================
-              1. HERO — CINEMATIC SEQUENCED REVEAL + AMBIENT DEPTH + 4-KPI ROW
+              1. HERO — SEO/GEO AUTHORITY + WEBLOVED 3D DEPTH + SANS LIMITES BEAM
               =================================================================== */}
           <section
             id="accueil"
-            className="relative py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10 overflow-hidden"
-            style={{
-              background:
-                'radial-gradient(ellipse 70% 55% at 72% 45%, rgba(21, 87, 166, 0.22) 0%, rgba(5, 13, 26, 0.96) 76%)',
-            }}
+            className="hero-stage-bg relative py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10 overflow-hidden"
           >
-            {/* Subtle ambient depth orbs (GPU transform drift only) */}
+            {/* Architectural overhead spotlight beam (SANS LIMITES pattern) */}
             <div
               aria-hidden="true"
-              className="hero-ambient-orb pointer-events-none absolute -top-24 right-[8%] w-[420px] h-[420px] rounded-full blur-3xl opacity-70"
-              style={{
-                background:
-                  'radial-gradient(circle, rgba(201,163,74,0.16) 0%, rgba(21,87,166,0.14) 48%, transparent 72%)',
-              }}
+              className="hero-volumetric-beam pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-[min(92vw,960px)] h-[420px] opacity-75"
+            />
+
+            {/* Subtle ambient depth orb (GPU transform drift only) */}
+            <div
+              aria-hidden="true"
+              className="hero-ambient-orb hero-ambient-orb-bg pointer-events-none absolute -top-24 right-[8%] w-[420px] h-[420px] rounded-full blur-3xl opacity-70"
             />
 
             <div className="relative max-w-7xl mx-auto">
@@ -560,21 +610,22 @@ export default function App() {
                     data-hero-eyebrow
                     className="font-mono text-xs tracking-[0.14em] text-[#e6d4a3] mb-4"
                   >
-                    Likasi · Lubumbashi · Kolwezi · République démocratique du Congo
+                    Likasi · Lubumbashi · Kolwezi · Haut-Katanga &amp; Lualaba, RDC
                   </p>
 
-                  <h1 className="font-display-wide font-extrabold text-[clamp(2.25rem,4.2vw,3.75rem)] text-white leading-[1.06]">
+                  <h1 className="font-display-wide font-extrabold text-[clamp(2.1rem,3.9vw,3.55rem)] text-white leading-[1.07]">
                     <span className="block overflow-hidden pb-1">
                       <span data-hero-line className="block">
-                        Votre prochain
+                        Importation automobile,
                       </span>
                     </span>
                     <span className="block overflow-hidden pb-1">
                       <span data-hero-line className="block">
+                        livrée{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e6d4a3] via-[#c9a34a] to-white">
-                          véhicule
+                          clé en main
                         </span>{' '}
-                        commence ici.
+                        en RDC.
                       </span>
                     </span>
                   </h1>
@@ -583,9 +634,10 @@ export default function App() {
                     data-hero-copy
                     className="mt-5 text-base text-[#cbd5e1] max-w-xl leading-relaxed"
                   >
-                    De l&apos;achat international sur 8 marchés jusqu&apos;à l&apos;acheminement depuis Dar es Salaam via Mokambo vers{' '}
-                    <strong className="text-white">Lubumbashi, Likasi et Kolwezi</strong>,{' '}
-                    <strong className="text-white">{COMPANY.name}</strong> vous accompagne de bout en bout.
+                    <strong className="text-white">{COMPANY.name}</strong> achète votre véhicule sur{' '}
+                    <strong className="text-white">8 marchés internationaux</strong> (Japon, Chine, Dubaï, Corée du Sud…) et coordonne son transit de{' '}
+                    <strong className="text-white">Dar es Salaam via Mokambo</strong> jusqu&apos;à{' '}
+                    <strong className="text-white">Lubumbashi, Likasi et Kolwezi</strong> — avec pièces OEM et location sur mesure.
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -605,58 +657,77 @@ export default function App() {
                         strength={0.16}
                         className="inline-flex items-center justify-center rounded-xl border border-[#e6d4a3]/35 bg-[#0b2345]/50 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:border-[#e6d4a3] transition-colors whitespace-nowrap"
                       >
-                        Voir nos véhicules livrés
+                        Voir les {DELIVERED_VEHICLES.length} véhicules livrés
                       </MagneticButton>
                     </div>
                   </div>
                 </div>
 
                 <div className="lg:col-span-6 flex flex-col">
-                  <div
-                    data-hero-frame
-                    className="flex-1 rounded-2xl overflow-hidden border border-white/10 bg-[#071426] flex flex-col shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]"
-                  >
-                    <div className="relative w-full aspect-[16/10] sm:aspect-[16/10] lg:flex-1 bg-[#050d1a] overflow-hidden">
-                      {!failedImages['hero'] ? (
-                        <img
-                          data-hero-img
-                          src={HERO_VEHICLE_IMAGE}
-                          alt="MINI Cooper Countryman blanche toit noir — livraison YAMBU'S BUSINESS SARL"
-                          width={1280}
-                          height={720}
-                          fetchPriority="high"
-                          referrerPolicy="no-referrer"
-                          onError={() => setFailedImages((prev) => ({ ...prev, hero: true }))}
-                          className="w-full h-full object-cover object-center will-change-transform"
-                        />
-                      ) : (
-                        <JimnyBlueprintGraphic />
-                      )}
-                    </div>
-                    <div className="px-4 py-3.5 sm:px-5 sm:py-4 bg-[#061121] border-t border-white/10">
-                      <div className="font-mono text-[11px] text-[#e6d4a3] tracking-wider">
-                        IT 5616 YAMBU · Livraison client Haut-Katanga
+                  <PerspectiveTiltFrame>
+                    <div
+                      data-hero-frame
+                      className="flex-1 rounded-2xl overflow-hidden border border-white/15 bg-[#071426] flex flex-col shadow-[0_28px_68px_-24px_rgba(0,0,0,0.9)]"
+                    >
+                      <div className="relative w-full aspect-[16/10] sm:aspect-[16/10] lg:flex-1 bg-[#050d1a] overflow-hidden">
+                        {!failedImages['hero'] ? (
+                          <img
+                            data-hero-img
+                            src={HERO_VEHICLE_IMAGE}
+                            alt="MINI Cooper Countryman blanche toit noir plaque IT 5616 YAMBU — importation et livraison clé en main par YAMBU'S BUSINESS SARL dans le Haut-Katanga"
+                            width={1280}
+                            height={720}
+                            fetchPriority="high"
+                            referrerPolicy="no-referrer"
+                            onError={() => setFailedImages((prev) => ({ ...prev, hero: true }))}
+                            className="w-full h-full object-cover object-center will-change-transform"
+                          />
+                        ) : (
+                          <JimnyBlueprintGraphic />
+                        )}
                       </div>
-                      <div className="font-display-wide text-sm sm:text-base font-bold text-white mt-0.5">
-                        MINI Cooper Countryman · Blanc &amp; Toit Noir
-                      </div>
+                      <a
+                        href="#realisations"
+                        className="group px-4 py-3.5 sm:px-5 sm:py-4 bg-[#061121] border-t border-white/10 flex items-center justify-between gap-4 hover:bg-[#08172d] transition-colors"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-mono text-[11px] text-[#e6d4a3] tracking-wider truncate">
+                            IT 5616 YAMBU · Livraison vérifiée Haut-Katanga
+                          </div>
+                          <div className="font-display-wide text-sm sm:text-base font-bold text-white mt-0.5 truncate">
+                            MINI Cooper S Countryman · Blanc &amp; Toit Noir
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#e6d4a3] whitespace-nowrap shrink-0">
+                          <span className="hidden sm:inline">Showroom</span>
+                          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        </span>
+                      </a>
                     </div>
-                  </div>
+                  </PerspectiveTiltFrame>
                 </div>
               </div>
 
-              {/* Full-width 4-KPI strip below Hero split + Animated Scroll Indicator */}
+              {/* Full-width 4-KPI verifiable proof strip below Hero split */}
               <div className="mt-12 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-6">
                 <div data-hero-kpi>
                   <div className="font-display-wide font-bold text-xl text-[#e6d4a3] tabular-nums">
-                    <span ref={marketsCounterRef}>8</span> marchés
+                    <span ref={deliveredCounterRef}>{DELIVERED_VEHICLES.length}</span> véhicules livrés
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#b0bccb] mt-1">
+                    {TOTAL_DELIVERY_PHOTOS} photos réelles · Plaques IT YAMBU
+                  </p>
+                </div>
+                <div data-hero-kpi>
+                  <div className="font-display-wide font-bold text-xl text-white tabular-nums">
+                    <span ref={marketsCounterRef}>8</span> marchés mondiaux
                   </div>
                   <p className="text-xs sm:text-sm text-[#b0bccb] mt-1">
                     Japon, Chine, Dubaï, Corée du Sud, UK…
                   </p>
                 </div>
                 <div data-hero-kpi>
-                  <div className="font-display-wide font-bold text-xl text-white">
+                  <div className="font-display-wide font-bold text-xl text-[#e6d4a3]">
                     Dar es Salaam → RDC
                   </div>
                   <p className="text-xs sm:text-sm text-[#b0bccb] mt-1">
@@ -664,19 +735,11 @@ export default function App() {
                   </p>
                 </div>
                 <div data-hero-kpi>
-                  <div className="font-display-wide font-bold text-xl text-[#e6d4a3]">
-                    Toutes marques
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#b0bccb] mt-1">
-                    Berlines, 4x4, MPV, poids lourds &amp; pièces
-                  </p>
-                </div>
-                <div data-hero-kpi>
                   <div className="font-display-wide font-bold text-xl text-white">
                     Facture officielle
                   </div>
                   <p className="text-xs sm:text-sm text-[#b0bccb] mt-1">
-                    Règlements vérifiables en USD et CDF
+                    SWIFT, Visa/MC &amp; Mobile Money (USD / CDF)
                   </p>
                 </div>
               </div>
@@ -825,215 +888,14 @@ export default function App() {
             </div>
           </section>
 
+          <LuminousBeamDivider />
+
           {/* ===================================================================
-              4. GALERIE — 7 VÉHICULES LIVRÉS (FILTRES LUMINEUX + TRANSITIONS FLUIDES)
+              4. RÉALISATIONS CLIENTS — APERÇU SÉLECTIONNÉ + SHOWROOM COMPLET (28 VÉHICULES)
               =================================================================== */}
-          <section
-            id="realisations"
-            className="py-20 lg:py-28 px-4 sm:px-6 lg:px-8 bg-[#071426]/60 border-y border-white/10"
-          >
-            <div className="max-w-7xl mx-auto">
-              <div
-                data-reveal-head
-                className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10"
-              >
-                <div>
-                  <p className="font-mono text-xs text-[#e6d4a3] tracking-[0.16em]">
-                    Réalisations clients · Haut-Katanga &amp; Lualaba
-                  </p>
-                  <h2 className="font-display-wide font-bold text-3xl sm:text-5xl text-white mt-2">
-                    Véhicules commandés &amp; livrés
-                  </h2>
-                  <div
-                    data-reveal-line
-                    className="mt-4 h-[2px] w-28 bg-gradient-to-r from-[#c9a34a] to-transparent"
-                  />
-                </div>
+          <DeliveriesShowcase onOrderSimilar={handleOrderSimilarVehicle} />
 
-                {/* Segmented filter controls with WEBLOVED sliding gold pill */}
-                <div
-                  role="group"
-                  aria-label="Filtrer les véhicules livrés"
-                  className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#050d1a] border border-white/10 self-start"
-                >
-                  {[
-                    { key: 'all' as const, label: 'Tout voir (7)' },
-                    { key: 'berline' as const, label: 'Berlines & SUV (5)' },
-                    { key: 'utilitaire' as const, label: '4x4 & Poids Lourds (2)' },
-                  ].map((f) => {
-                    const active = galleryFilter === f.key;
-                    return (
-                      <button
-                        key={f.key}
-                        type="button"
-                        onClick={() => setGalleryFilter(f.key)}
-                        className={`relative px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                          active ? 'text-[#050d1a]' : 'text-[#cbd5e1] hover:text-white'
-                        }`}
-                      >
-                        {active && (
-                          <m.span
-                            layoutId="gallery-filter-pill"
-                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] shadow-[0_4px_14px_-4px_rgba(201,163,74,0.65)]"
-                          />
-                        )}
-                        <span className="relative z-10">{f.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <m.div
-                layout
-                className={`grid gap-6 ${
-                  galleryFilter === 'utilitaire'
-                    ? 'grid-cols-1 md:grid-cols-2'
-                    : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-                }`}
-              >
-                <AnimatePresence mode="popLayout">
-                  {filteredVehicles.map((vehicle) => {
-                    const isWideFeature = galleryFilter === 'all' && vehicle.featured;
-                    const hasImage = Boolean(vehicle.imageSrc) && !failedImages[vehicle.id];
-
-                    if (isWideFeature) {
-                      return (
-                        <m.div
-                          key={vehicle.id}
-                          layout
-                          initial={{ opacity: 0, y: 16 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.96 }}
-                          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                          className="md:col-span-2 lg:col-span-3"
-                        >
-                          <SpotlightCard
-                            as="article"
-                            className="rounded-2xl bg-[#050d1a] border border-white/10 p-5 grid sm:grid-cols-12 gap-6 items-center"
-                          >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                vehicle.imageSrc &&
-                                setLightboxItem({
-                                  src: vehicle.imageSrc,
-                                  caption: `${vehicle.title} — ${vehicle.plate}`,
-                                  alt: vehicle.imageAlt,
-                                })
-                              }
-                              className="sm:col-span-5 block w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#071426] cursor-pointer group"
-                            >
-                              {hasImage && vehicle.imageSrc ? (
-                                <img
-                                  src={vehicle.imageSrc}
-                                  alt={vehicle.imageAlt}
-                                  width={800}
-                                  height={600}
-                                  loading="lazy"
-                                  referrerPolicy="no-referrer"
-                                  onError={() =>
-                                    setFailedImages((prev) => ({ ...prev, [vehicle.id]: true }))
-                                  }
-                                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                              ) : (
-                                <JimnyBlueprintGraphic />
-                              )}
-                            </button>
-
-                            <div className="sm:col-span-7">
-                              <p className="font-mono text-xs text-[#e6d4a3] tracking-wider">
-                                {vehicle.plate} · {vehicle.originNote}
-                              </p>
-                              <h3 className="font-display-wide text-2xl font-bold text-white mt-2">
-                                {vehicle.title}
-                              </h3>
-                              <p className="text-sm text-[#b0bccb] mt-3 leading-relaxed max-w-xl">
-                                {vehicle.summary}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => scrollToForm('vehicule')}
-                                className="group mt-5 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#e6d4a3] hover:text-white cursor-pointer"
-                              >
-                                <span>Commander un utilitaire ou camion</span>
-                                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                              </button>
-                            </div>
-                          </SpotlightCard>
-                        </m.div>
-                      );
-                    }
-
-                    return (
-                      <m.div
-                        key={vehicle.id}
-                        layout
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex"
-                      >
-                        <SpotlightCard
-                          as="article"
-                          className="w-full rounded-2xl bg-[#050d1a] border border-white/10 overflow-hidden flex flex-col"
-                        >
-                          {hasImage && vehicle.imageSrc ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setLightboxItem({
-                                  src: vehicle.imageSrc!,
-                                  caption: `${vehicle.title} — ${vehicle.plate}`,
-                                  alt: vehicle.imageAlt,
-                                })
-                              }
-                              className="block w-full aspect-[4/3] overflow-hidden bg-[#071426] cursor-pointer group"
-                              aria-label={`Agrandir la photo de ${vehicle.title}`}
-                            >
-                              <img
-                                src={vehicle.imageSrc}
-                                alt={vehicle.imageAlt}
-                                width={800}
-                                height={600}
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                onError={() =>
-                                  setFailedImages((prev) => ({ ...prev, [vehicle.id]: true }))
-                                }
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                              />
-                            </button>
-                          ) : (
-                            <div className="w-full aspect-[4/3] overflow-hidden">
-                              <JimnyBlueprintGraphic />
-                            </div>
-                          )}
-
-                          <div className="p-5 flex-1 flex flex-col justify-between">
-                            <div>
-                              <p className="font-mono text-[11px] text-[#e6d4a3] tracking-wider">
-                                {vehicle.plate} · {vehicle.originNote}
-                              </p>
-                              <h3 className="font-display-wide text-lg font-bold text-white mt-1.5">
-                                {vehicle.title}
-                              </h3>
-                              <p className="text-xs sm:text-sm text-[#b0bccb] mt-2 leading-relaxed">
-                                {vehicle.summary}
-                              </p>
-                            </div>
-                          </div>
-                        </SpotlightCard>
-                      </m.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </m.div>
-            </div>
-          </section>
+          <LuminousBeamDivider />
 
           {/* ===================================================================
               5. SERVICE 02 — CORRIDOR LOGISTIQUE 3D (LAZY-LOADED THREE.JS)
@@ -1301,8 +1163,10 @@ export default function App() {
             </div>
           </section>
 
+          <LuminousBeamDivider />
+
           {/* ===================================================================
-              7. ESPACE COMMERCIAL — 4 FORMULAIRES
+              7. ESPACE COMMERCIAL — 5 FORMULAIRES AVEC PIÈCES JOINTES
               =================================================================== */}
           <section
             id="demande"
@@ -1313,9 +1177,10 @@ export default function App() {
                 activeTab={formTab}
                 onTabChange={setFormTab}
                 prefillBrand={prefillBrand}
+                prefillModel={prefillModel}
                 prefillCountry={prefillCountry}
                 prefillPart={prefillPart}
-                onSubmitPayload={(msg) => setWaMessage(msg)}
+                onSubmitPayload={(payload) => setWaPayload(payload)}
               />
             </div>
           </section>
@@ -1595,8 +1460,11 @@ export default function App() {
         </div>
 
         {/* Native Accessible Modals */}
-        <WhatsAppModal message={waMessage} onClose={() => setWaMessage(null)} />
-        <LightboxModal item={lightboxItem} onClose={() => setLightboxItem(null)} />
+        <WhatsAppModal
+          message={waPayload?.message ?? null}
+          attachments={waPayload?.attachments ?? []}
+          onClose={() => setWaPayload(null)}
+        />
         <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
         </div>
       </MotionConfig>

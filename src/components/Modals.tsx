@@ -1,26 +1,83 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Mail, MessageCircle, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Copy, FileText, Mail, MessageCircle, Paperclip, Share2, X } from 'lucide-react';
 import { COMPANY } from '../data/catalog';
+import { formatFileSize, type ClientAttachment } from './AttachmentDropzone';
 
 interface WhatsAppModalProps {
   message: string | null;
+  attachments?: ClientAttachment[];
   onClose: () => void;
 }
 
-export function WhatsAppModal({ message, onClose }: WhatsAppModalProps) {
+export function WhatsAppModal({
+  message,
+  attachments = [],
+  onClose,
+}: WhatsAppModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [copied, setCopied] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
 
   useEffect(() => {
     const dlg = dialogRef.current;
     if (!dlg) return;
     if (message) {
       setCopied(false);
+      setShareStatus('');
       if (!dlg.open) dlg.showModal();
     } else if (dlg.open) {
       dlg.close();
     }
   }, [message]);
+
+  // Previews for image attachments inside the confirmation modal
+  const previews = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const item of attachments) {
+      if (item.isImage) {
+        map[item.id] = URL.createObjectURL(item.file);
+      }
+    }
+    return map;
+  }, [attachments]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(previews).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [previews]);
+
+  const rawFiles = useMemo(() => attachments.map((a) => a.file), [attachments]);
+
+  const supportsNativeFileShare = useMemo(() => {
+    if (typeof navigator === 'undefined' || !navigator.share || !navigator.canShare) {
+      return false;
+    }
+    if (rawFiles.length === 0) return false;
+    try {
+      return navigator.canShare({ files: rawFiles });
+    } catch {
+      return false;
+    }
+  }, [rawFiles]);
+
+  const handleNativeShare = async () => {
+    if (!message || rawFiles.length === 0 || !navigator.share) return;
+    try {
+      await navigator.share({
+        title: "Demande YAMBU'S BUSINESS SARL",
+        text: message,
+        files: rawFiles,
+      });
+      setShareStatus('Dossier et pièces jointes transmis avec succès.');
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setShareStatus(
+          'Partage direct indisponible sur cet appareil — utilisez WhatsApp ou Email ci-dessous.',
+        );
+      }
+    }
+  };
 
   const handleCopy = async () => {
     if (!message) return;
@@ -55,9 +112,11 @@ export function WhatsAppModal({ message, onClose }: WhatsAppModalProps) {
       }}
       className="m-auto bg-transparent p-0 backdrop:bg-[#030811]/85 max-w-[94vw]"
     >
-      <div className="w-[min(92vw,480px)] rounded-2xl bg-[#071426] border border-[#c9a34a]/40 p-6 text-white shadow-2xl">
+      <div className="w-[min(92vw,520px)] rounded-2xl bg-[#071426] border border-[#c9a34a]/40 p-6 text-white shadow-2xl">
         <div className="flex items-center justify-between mb-3">
-          <span className="font-mono text-xs text-[#e6d4a3] tracking-wider">Transmission directe</span>
+          <span className="font-mono text-xs text-[#e6d4a3] tracking-wider">
+            Transmission directe
+          </span>
           <button
             type="button"
             onClick={onClose}
@@ -72,9 +131,79 @@ export function WhatsAppModal({ message, onClose }: WhatsAppModalProps) {
           Confirmer l&apos;envoi de votre demande
         </h3>
 
-        <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#e6d4a3] bg-[#050d1a] border border-white/10 rounded-xl p-4 max-h-52 overflow-y-auto mb-5 leading-relaxed">
+        <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#e6d4a3] bg-[#050d1a] border border-white/10 rounded-xl p-4 max-h-48 overflow-y-auto mb-4 leading-relaxed">
           {message}
         </pre>
+
+        {/* Attached Files Summary inside Confirmation Modal */}
+        {attachments.length > 0 && (
+          <div className="mb-4 rounded-xl bg-[#050d1a] border border-[#c9a34a]/25 p-3.5">
+            <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                <Paperclip className="w-3.5 h-3.5 text-[#e6d4a3]" />
+                <span>
+                  {attachments.length}{' '}
+                  {attachments.length > 1 ? 'pièces jointes prêtes' : 'pièce jointe prête'}
+                </span>
+              </span>
+              <span className="font-mono text-[10px] text-[#9fb0c7]">
+                {supportsNativeFileShare ? 'Partage direct actif' : 'À joindre dans la discussion'}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {attachments.map((item) => {
+                const thumb = previews[item.id];
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-2 rounded-lg bg-[#071426] border border-white/10 px-2 py-1.5 shrink-0 max-w-[180px]"
+                  >
+                    {item.isImage && thumb ? (
+                      <img
+                        src={thumb}
+                        alt={item.name}
+                        className="w-8 h-8 rounded object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded bg-[#0b2345] flex items-center justify-center text-[#e6d4a3] shrink-0">
+                        <FileText className="w-3.5 h-3.5" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-white truncate">{item.name}</p>
+                      <p className="font-mono text-[10px] text-[#9fb0c7] tabular-nums">
+                        {formatFileSize(item.size)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {supportsNativeFileShare ? (
+              <button
+                type="button"
+                onClick={handleNativeShare}
+                className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1557a6] hover:bg-[#1b67c2] py-2.5 px-4 text-xs font-bold text-white transition-colors cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" />
+                <span>Partager texte + fichiers joints (WhatsApp / Email)</span>
+              </button>
+            ) : (
+              <p className="mt-2.5 text-[11px] text-[#b0bccb] leading-relaxed">
+                Ouvrez WhatsApp ou Email ci-dessous : le message est déjà pré-rempli, il vous suffira d&apos;y glisser vos {attachments.length}{' '}
+                {attachments.length > 1 ? 'fichiers sélectionnés' : 'fichier sélectionné'}.
+              </p>
+            )}
+
+            {shareStatus && (
+              <p role="status" className="mt-2 text-[11px] text-[#e6d4a3]">
+                {shareStatus}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid sm:grid-cols-2 gap-3">
           <a
@@ -210,7 +339,9 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
     >
       <div className="w-[min(92vw,540px)] rounded-2xl bg-[#071426] border border-[#c9a34a]/35 p-6 text-white shadow-2xl">
         <div className="flex items-center justify-between mb-4">
-          <span className="font-mono text-xs text-[#e6d4a3] tracking-wider">Informations légales</span>
+          <span className="font-mono text-xs text-[#e6d4a3] tracking-wider">
+            Informations légales
+          </span>
           <button
             type="button"
             onClick={onClose}
@@ -243,7 +374,7 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
             {COMPANY.phones[1].display} — {COMPANY.emails[0]}
           </p>
           <p>
-            <strong className="text-white">Facturation &amp; Données :</strong> Les demandes transmises via WhatsApp ou Email servent exclusivement au traitement de votre projet automobile. Aucun paiement par carte n&apos;est prélevé directement sur ce site ; tout règlement est effectué sur facture officielle après validation de commande.
+            <strong className="text-white">Facturation &amp; Données :</strong> Les demandes et pièces jointes transmises via WhatsApp ou Email servent exclusivement au traitement de votre projet automobile. Aucun paiement par carte n&apos;est prélevé directement sur ce site ; tout règlement est effectué sur facture officielle après validation de commande.
           </p>
           <p>
             <strong className="text-white">Propriété intellectuelle :</strong> Toutes les marques et noms de constructeurs automobiles cités appartiennent à leurs propriétaires respectifs. {COMPANY.name} agit en qualité d&apos;importateur et prestataire indépendant.

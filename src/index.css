@@ -154,6 +154,34 @@
   transform-origin: left center;
 }
 
+/* Hero architectural stage lighting (WEBLOVED horizon + SANS LIMITES beam) */
+.hero-stage-bg {
+  background: radial-gradient(
+    ellipse 72% 58% at 72% 44%,
+    rgba(21, 87, 166, 0.24) 0%,
+    rgba(5, 13, 26, 0.97) 76%
+  );
+}
+
+.hero-volumetric-beam {
+  background: linear-gradient(
+    180deg,
+    rgba(230, 212, 163, 0.11) 0%,
+    rgba(21, 87, 166, 0.08) 48%,
+    transparent 100%
+  );
+  clip-path: polygon(34% 0%, 66% 0%, 88% 100%, 12% 100%);
+}
+
+.hero-ambient-orb-bg {
+  background: radial-gradient(
+    circle,
+    rgba(201, 163, 74, 0.17) 0%,
+    rgba(21, 87, 166, 0.14) 48%,
+    transparent 72%
+  );
+}
+
 /* Hero subtle ambient depth halo drift */
 @keyframes ambientFloat {
   0%, 100% {
