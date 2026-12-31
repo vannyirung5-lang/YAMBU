@@ -1,0 +1,6 @@
+{
+  "name": "YAMBU'S BUSINESS SARL",
+  "description": "Achat et commande internationale de véhicules (Japon, Chine, Dubaï, Corée du Sud...), acheminement Dar es Salaam vers Lubumbashi, Likasi et Kolwezi via Mokambo, pièces de rechange toutes marques et location en RDC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
