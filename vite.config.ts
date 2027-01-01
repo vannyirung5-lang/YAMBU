@@ -31,7 +31,7 @@ export default defineConfig(() => {
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', 'motion/react', 'gsap'],
+      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react', 'motion/react'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
@@ -44,7 +44,6 @@ export default defineConfig(() => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules/three')) return 'vendor-three';
-            if (id.includes('node_modules/gsap')) return 'vendor-gsap';
             if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
               return 'vendor-motion';
             }

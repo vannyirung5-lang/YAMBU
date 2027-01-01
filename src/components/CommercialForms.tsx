@@ -7,7 +7,7 @@ import {
   formatFileSize,
   type ClientAttachment,
 } from './AttachmentDropzone';
-import { MagneticButton } from './MotionPrimitives';
+import { ActionButton } from './MotionPrimitives';
 
 export type FormTabKey = 'vehicule' | 'transport' | 'pieces' | 'location' | 'autre';
 
@@ -23,6 +23,8 @@ interface CommercialFormsProps {
   prefillModel?: string;
   prefillCountry: string;
   prefillPart: string;
+  prefillRentalCategory?: string;
+  prefillRentalNote?: string;
   onSubmitPayload: (payload: FormSubmissionPayload) => void;
 }
 
@@ -68,12 +70,16 @@ export function CommercialForms({
   prefillModel,
   prefillCountry,
   prefillPart,
+  prefillRentalCategory,
+  prefillRentalNote,
   onSubmitPayload,
 }: CommercialFormsProps) {
   const [vBrand, setVBrand] = useState('');
   const [vModel, setVModel] = useState('');
   const [vCountry, setVCountry] = useState('');
   const [pPart, setPPart] = useState('');
+  const [lCategory, setLCategory] = useState('Camion Benne 8x4 (SHACMAN F3000 / HOWO 371)');
+  const [lNotes, setLNotes] = useState('');
   const [formError, setFormError] = useState('');
   const [attachmentsByTab, setAttachmentsByTab] = useState<
     Record<FormTabKey, ClientAttachment[]>
@@ -100,6 +106,14 @@ export function CommercialForms({
   useEffect(() => {
     if (prefillPart) setPPart(`${prefillPart} — `);
   }, [prefillPart]);
+
+  useEffect(() => {
+    if (prefillRentalCategory) setLCategory(prefillRentalCategory);
+  }, [prefillRentalCategory]);
+
+  useEffect(() => {
+    if (prefillRentalNote !== undefined) setLNotes(prefillRentalNote);
+  }, [prefillRentalNote]);
 
   const currentAttachments = attachmentsByTab[activeTab];
 
@@ -152,7 +166,9 @@ export function CommercialForms({
   return (
     <div className="max-w-4xl mx-auto">
       <div className="text-center mb-10">
-        <p className="font-mono text-xs text-[#e6d4a3] tracking-[0.16em]">Espace Commercial</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#e6d4a3]">
+          Espace Commercial
+        </p>
         <h2 className="font-display-wide font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2">
           Initiez votre demande
         </h2>
@@ -161,7 +177,7 @@ export function CommercialForms({
         </p>
       </div>
 
-      {/* Interactive segmented tab selector with sliding gold indicator */}
+      {/* Interactive segmented tab selector */}
       <div
         role="tablist"
         aria-label="Type de demande commerciale"
@@ -180,7 +196,7 @@ export function CommercialForms({
                 setFormError('');
                 onTabChange(tab.key);
               }}
-              className={`relative py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              className={`relative min-h-[44px] py-2.5 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 active ? 'text-[#050d1a]' : 'text-[#cbd5e1] hover:text-white'
               }`}
             >
@@ -188,7 +204,7 @@ export function CommercialForms({
                 <m.span
                   layoutId="commercial-tab-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] shadow-[0_6px_18px_-6px_rgba(201,163,74,0.65)]"
+                  className="absolute inset-0 rounded-xl bg-[#c9a34a]"
                 />
               )}
               <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -347,13 +363,13 @@ export function CommercialForms({
                   onChange={(next) => updateAttachments('vehicule', next)}
                 />
 
-                <MagneticButton
+                <ActionButton
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer w-full sm:w-auto"
+                  className="group min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <span>Transmettre via WhatsApp / Email</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </MagneticButton>
+                </ActionButton>
               </form>
             )}
 
@@ -395,7 +411,7 @@ export function CommercialForms({
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-4">
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
                     <label htmlFor="t-vehicule" className={LABEL_CLASS}>
                       Type de véhicule <span className="text-[#e6d4a3]">*</span>
@@ -425,8 +441,18 @@ export function CommercialForms({
                     />
                   </div>
                   <div>
+                    <label htmlFor="t-douane" className={LABEL_CLASS}>
+                      Poste douanier
+                    </label>
+                    <select id="t-douane" name="Poste douanier" className={INPUT_CLASS}>
+                      <option value="Mokambo ou Kasenga (selon axe)">Mokambo ou Kasenga</option>
+                      <option value="Douane de Mokambo">Douane de Mokambo</option>
+                      <option value="Douane de Kasenga">Douane de Kasenga</option>
+                    </select>
+                  </div>
+                  <div>
                     <label htmlFor="t-dest" className={LABEL_CLASS}>
-                      Ville de destination <span className="text-[#e6d4a3]">*</span>
+                      Ville d&apos;acheminement <span className="text-[#e6d4a3]">*</span>
                     </label>
                     <select id="t-dest" name="Destination" required className={INPUT_CLASS}>
                       <option value="Lubumbashi">Lubumbashi</option>
@@ -457,13 +483,13 @@ export function CommercialForms({
                   onChange={(next) => updateAttachments('transport', next)}
                 />
 
-                <MagneticButton
+                <ActionButton
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer w-full sm:w-auto"
+                  className="group min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <span>Transmettre la demande de transport</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </MagneticButton>
+                </ActionButton>
               </form>
             )}
 
@@ -588,13 +614,13 @@ export function CommercialForms({
                   onChange={(next) => updateAttachments('pieces', next)}
                 />
 
-                <MagneticButton
+                <ActionButton
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer w-full sm:w-auto"
+                  className="group min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <span>Transmettre la demande de pièce</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </MagneticButton>
+                </ActionButton>
               </form>
             )}
 
@@ -641,7 +667,16 @@ export function CommercialForms({
                     <label htmlFor="l-cat" className={LABEL_CLASS}>
                       Catégorie
                     </label>
-                    <select id="l-cat" name="Catégorie" className={INPUT_CLASS}>
+                    <select
+                      id="l-cat"
+                      name="Catégorie"
+                      value={lCategory}
+                      onChange={(e) => setLCategory(e.target.value)}
+                      className={INPUT_CLASS}
+                    >
+                      <option value="Camion Benne 8x4 (SHACMAN F3000 / HOWO 371)">
+                        Camion Benne 8×4 (SHACMAN / HOWO)
+                      </option>
                       <option value="Berline de direction">Berline de direction</option>
                       <option value="SUV / 4x4">SUV / 4x4</option>
                       <option value="MPV / Van Familial (7-9 places)">MPV / Van Familial</option>
@@ -668,7 +703,7 @@ export function CommercialForms({
                       type="text"
                       required
                       maxLength={40}
-                      placeholder="Ex. 3 jours"
+                      placeholder="Ex. 15 jours / 3 mois"
                       className={INPUT_CLASS}
                     />
                   </div>
@@ -676,14 +711,16 @@ export function CommercialForms({
 
                 <div>
                   <label htmlFor="l-notes" className={LABEL_CLASS}>
-                    Options souhaitées (avec ou sans chauffeur, trajet prévu)
+                    Options souhaitées (modèle, nombre de camions, avec ou sans chauffeur)
                   </label>
                   <textarea
                     id="l-notes"
                     name="Notes"
                     rows={2}
                     maxLength={400}
-                    placeholder="Ex. Avec chauffeur, déplacement Likasi → Kolwezi..."
+                    value={lNotes}
+                    onChange={(e) => setLNotes(e.target.value)}
+                    placeholder="Ex. 2 camions bennes SHACMAN F3000 400 avec chauffeurs sur Likasi → Kolwezi..."
                     className={INPUT_CLASS}
                   />
                 </div>
@@ -695,13 +732,13 @@ export function CommercialForms({
                   onChange={(next) => updateAttachments('location', next)}
                 />
 
-                <MagneticButton
+                <ActionButton
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer w-full sm:w-auto"
+                  className="group min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <span>Transmettre la demande de location</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </MagneticButton>
+                </ActionButton>
               </form>
             )}
 
@@ -783,13 +820,13 @@ export function CommercialForms({
                   onChange={(next) => updateAttachments('autre', next)}
                 />
 
-                <MagneticButton
+                <ActionButton
                   type="submit"
-                  className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer w-full sm:w-auto"
+                  className="group min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer w-full sm:w-auto"
                 >
                   <span>Envoyer le dossier à notre équipe</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </MagneticButton>
+                </ActionButton>
               </form>
             )}
           </m.div>

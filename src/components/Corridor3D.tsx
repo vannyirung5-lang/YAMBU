@@ -22,8 +22,8 @@ const WAYPOINTS = [
   },
   {
     id: 'mokambo',
-    label: 'Douane Mokambo',
-    shortLabel: 'Mokambo',
+    label: 'Douanes Mokambo & Kasenga',
+    shortLabel: 'Mokambo / Kasenga',
     t: 0.46,
     pos: [1.0, 0.08, 3.4] as const,
   },
@@ -1401,7 +1401,7 @@ export default function Corridor3D({
     return (
       <div className="w-full h-[340px] sm:h-[440px] rounded-xl bg-[#071426] border border-white/10 flex flex-col items-center justify-center p-6 text-center">
         <div className="font-mono text-xs text-[#e6d4a3] tracking-wider mb-2">
-          CORRIDOR LOGISTIQUE DAR ES SALAAM → MOKAMBO → HAUT-KATANGA &amp; LUALABA
+          CORRIDOR DAR ES SALAAM → DOUANES MOKAMBO &amp; KASENGA → LUBUMBASHI · LIKASI · KOLWEZI
         </div>
         <p className="text-sm text-[#b0bccb] max-w-md">
           Aperçu 3D indisponible sur ce navigateur. Sélectionnez une étape ci-dessous pour consulter le parcours complet de votre véhicule.

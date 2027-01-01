@@ -1,15 +1,16 @@
-import React, { useRef } from 'react';
+import React, { useId, useRef } from 'react';
 import {
   m,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
 
+const LUXURY_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
 /**
- * Ultra-crisp 2px champagne-gold scroll progress hairline (GPU scaleX only).
+ * Crisp 2px champagne-gold scroll progress hairline (GPU scaleX only).
  */
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
@@ -23,8 +24,109 @@ export function ScrollProgressBar() {
     <m.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="fixed top-0 left-0 right-0 h-[2px] z-50 origin-left bg-gradient-to-r from-[#2e7df6] via-[#c9a34a] to-[#f4e4b5] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] z-50 origin-left bg-[#c9a34a] pointer-events-none"
     />
+  );
+}
+
+interface RevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}
+
+/**
+ * Smooth automotive editorial reveal (compositor transform + opacity only).
+ * Stays immediate under prefers-reduced-motion.
+ */
+export function Reveal({ children, className = '', delay = 0, y = 20 }: RevealProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <m.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.56, delay, ease: LUXURY_EASE }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+interface StaggerGridProps {
+  children: React.ReactNode;
+  className?: string;
+  staggerDelay?: number;
+}
+
+/**
+ * Choreographed container for card grids (brands, markets, parts, showroom).
+ */
+export function StaggerGrid({
+  children,
+  className = '',
+  staggerDelay = 0.045,
+}: StaggerGridProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <m.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.06 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: staggerDelay,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+interface StaggerItemProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function StaggerItem({ children, className = '' }: StaggerItemProps) {
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <m.div
+      variants={{
+        hidden: { opacity: 0, y: 18, scale: 0.985 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.48, ease: LUXURY_EASE },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </m.div>
   );
 }
 
@@ -34,9 +136,7 @@ interface PerspectiveTiltFrameProps {
 }
 
 /**
- * Spatial 3D perspective depth frame (adapted from WEBLOVED reference).
- * Applies subtle desktop-only mouse tilt (±3.5deg) + moving champagne specular reflection.
- * Automatically stays completely flat on touch screens and reduced-motion setups.
+ * Subtle desktop-only spatial perspective frame reserved for the Hero showcase.
  */
 export function PerspectiveTiltFrame({
   children,
@@ -47,33 +147,26 @@ export function PerspectiveTiltFrame({
 
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const glareX = useMotionValue(50);
-  const glareY = useMotionValue(35);
 
   const smoothRx = useSpring(rx, { stiffness: 180, damping: 24, mass: 0.5 });
   const smoothRy = useSpring(ry, { stiffness: 180, damping: 24, mass: 0.5 });
-  const glareBg = useMotionTemplate`radial-gradient(420px circle at ${glareX}% ${glareY}%, rgba(230,212,163,0.16), transparent 65%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (prefersReduced || e.pointerType !== 'mouse' || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
-    ry.set((px - 0.5) * 6.5);
-    rx.set((0.5 - py) * 5.5);
-    glareX.set(px * 100);
-    glareY.set(py * 100);
+    ry.set((px - 0.5) * 4);
+    rx.set((0.5 - py) * 3.5);
   };
 
   const handlePointerLeave = () => {
     rx.set(0);
     ry.set(0);
-    glareX.set(50);
-    glareY.set(35);
   };
 
   return (
-    <div className="perspective-[1100px] flex-1 flex flex-col">
+    <div className="perspective-[1100px] flex-1 flex flex-col min-w-0">
       <m.div
         ref={ref}
         onPointerMove={handlePointerMove}
@@ -87,27 +180,20 @@ export function PerspectiveTiltFrame({
                 transformStyle: 'preserve-3d',
               }
         }
-        className={`relative flex-1 flex flex-col will-change-transform ${className}`}
+        className={`relative flex-1 flex flex-col will-change-transform min-w-0 ${className}`}
       >
         {children}
-        {!prefersReduced && (
-          <m.div
-            aria-hidden="true"
-            style={{ background: glareBg }}
-            className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity duration-300 z-10"
-          />
-        )}
       </m.div>
     </div>
   );
 }
 
 /**
- * Luminous SVG gold hairline beam that draws smoothly into view on scroll
- * (adapted from SANS LIMITES luminous stroke-draw pattern).
+ * Clean SVG gold hairline section divider with unique per-instance gradient ID.
  */
 export function LuminousBeamDivider({ className = '' }: { className?: string }) {
   const prefersReduced = useReducedMotion();
+  const gradId = `yambu-beam-${useId().replace(/:/g, '')}`;
 
   return (
     <div aria-hidden="true" className={`w-full overflow-hidden ${className}`}>
@@ -117,11 +203,11 @@ export function LuminousBeamDivider({ className = '' }: { className?: string }) 
         className="w-full h-[2px] block"
       >
         <defs>
-          <linearGradient id="yambu-beam-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="rgba(46,125,246,0)" />
-            <stop offset="22%" stopColor="rgba(46,125,246,0.45)" />
-            <stop offset="50%" stopColor="rgba(230,212,163,0.75)" />
-            <stop offset="78%" stopColor="rgba(201,163,74,0.4)" />
+            <stop offset="22%" stopColor="rgba(46,125,246,0.35)" />
+            <stop offset="50%" stopColor="rgba(230,212,163,0.72)" />
+            <stop offset="78%" stopColor="rgba(201,163,74,0.35)" />
             <stop offset="100%" stopColor="rgba(201,163,74,0)" />
           </linearGradient>
         </defs>
@@ -130,78 +216,48 @@ export function LuminousBeamDivider({ className = '' }: { className?: string }) 
           y1="2"
           x2="1200"
           y2="2"
-          stroke="url(#yambu-beam-grad)"
+          stroke={`url(#${gradId})`}
           strokeWidth="2"
           initial={prefersReduced ? { pathLength: 1, opacity: 0.7 } : { pathLength: 0, opacity: 0 }}
           whileInView={{ pathLength: 1, opacity: 0.85 }}
           viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.85, ease: LUXURY_EASE }}
         />
       </svg>
     </div>
   );
 }
 
-interface MagneticButtonProps {
+interface ActionButtonProps {
   children: React.ReactNode;
   className?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   href?: string;
   type?: 'button' | 'submit' | 'reset';
-  strength?: number;
   ariaLabel?: string;
 }
 
 /**
- * Desktop-only magnetic button/link with spring pull + tactile press feedback.
- * Automatically stays calm on touch devices and when prefers-reduced-motion is set.
+ * Clean, grounded button/link with crisp tactile press feedback.
  */
-export function MagneticButton({
+export function ActionButton({
   children,
   className = '',
   onClick,
   href,
   type = 'button',
-  strength = 0.22,
   ariaLabel,
-}: MagneticButtonProps) {
-  const ref = useRef<HTMLElement | null>(null);
+}: ActionButtonProps) {
   const prefersReduced = useReducedMotion();
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 260, damping: 20, mass: 0.4 });
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (prefersReduced || e.pointerType !== 'mouse' || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    x.set(Math.max(-10, Math.min(10, dx * strength)));
-    y.set(Math.max(-6, Math.min(6, dy * strength)));
-  };
-
-  const handlePointerLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  const sharedMotionProps = {
-    style: prefersReduced ? undefined : { x: springX, y: springY },
-    whileTap: prefersReduced ? undefined : { scale: 0.97 },
-    onPointerMove: handlePointerMove,
-    onPointerLeave: handlePointerLeave,
-    className: `btn-sheen ${className}`,
-    'aria-label': ariaLabel,
-  };
 
   if (href) {
     return (
       <m.a
-        ref={ref as React.RefObject<HTMLAnchorElement>}
         href={href}
         onClick={onClick}
-        {...sharedMotionProps}
+        whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+        aria-label={ariaLabel}
+        className={className}
       >
         {children}
       </m.a>
@@ -210,76 +266,19 @@ export function MagneticButton({
 
   return (
     <m.button
-      ref={ref as React.RefObject<HTMLButtonElement>}
       type={type}
       onClick={onClick}
-      {...sharedMotionProps}
+      whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+      aria-label={ariaLabel}
+      className={className}
     >
       {children}
     </m.button>
   );
 }
 
-interface SpotlightCardProps {
-  children: React.ReactNode;
-  className?: string;
-  as?: 'div' | 'article' | 'button';
-  onClick?: () => void;
-  type?: 'button' | 'submit';
-  ariaLabel?: string;
-}
-
 /**
- * Interactive card with zero-rerender pointer-following champagne spotlight glow
- * (fine mouse pointers only; pure static surface on touch devices).
- */
-export function SpotlightCard({
-  children,
-  className = '',
-  as = 'div',
-  onClick,
-  type = 'button',
-  ariaLabel,
-}: SpotlightCardProps) {
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  };
-
-  if (as === 'button') {
-    return (
-      <button
-        type={type}
-        onClick={onClick}
-        onPointerMove={handlePointerMove}
-        aria-label={ariaLabel}
-        className={`spotlight-card ${className}`}
-      >
-        {children}
-      </button>
-    );
-  }
-
-  if (as === 'article') {
-    return (
-      <article onPointerMove={handlePointerMove} className={`spotlight-card ${className}`}>
-        {children}
-      </article>
-    );
-  }
-
-  return (
-    <div onPointerMove={handlePointerMove} className={`spotlight-card ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-/**
- * Minimal animated vertical scroll cue for the Hero bottom edge.
+ * Minimal animated vertical scroll cue for desktop Hero bottom edge.
  */
 export function ScrollIndicator({ targetId = 'marques' }: { targetId?: string }) {
   const prefersReduced = useReducedMotion();
@@ -288,7 +287,7 @@ export function ScrollIndicator({ targetId = 'marques' }: { targetId?: string })
     <a
       href={`#${targetId}`}
       aria-label="Découvrir nos services et marques automobiles"
-      className="group inline-flex items-center gap-3 text-[11px] font-mono tracking-[0.18em] uppercase text-[#b0bccb] hover:text-[#e6d4a3] transition-colors"
+      className="group inline-flex items-center gap-3 text-[11px] font-mono tracking-[0.16em] uppercase text-[#b0bccb] hover:text-[#e6d4a3] transition-colors"
     >
       <span className="relative w-5 h-8 rounded-full border border-[#e6d4a3]/40 flex justify-center pt-1.5 overflow-hidden">
         <m.span

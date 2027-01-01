@@ -7,7 +7,6 @@ import {
   Images,
   LayoutGrid,
   Search,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import {
@@ -18,7 +17,7 @@ import {
   type VehicleItem,
 } from '../data/catalog';
 import { JimnyBlueprintGraphic } from './BrandMark';
-import { MagneticButton, SpotlightCard } from './MotionPrimitives';
+import { ActionButton, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 type HomeFilter = 'featured' | VehicleCategory;
 type ShowroomFilter = 'all' | VehicleCategory;
@@ -28,7 +27,6 @@ interface DeliveriesShowcaseProps {
 }
 
 const HOME_MAX_CARDS = 6;
-
 const CATEGORY_ORDER: VehicleCategory[] = ['berline', 'suv', 'familiale', 'utilitaire'];
 
 function getModelOnly(vehicle: VehicleItem): string {
@@ -62,11 +60,8 @@ function VehicleCard({
   };
 
   return (
-    <SpotlightCard
-      as="article"
-      className="w-full rounded-2xl bg-[#050d1a] border border-white/10 hover:border-[#c9a34a]/45 overflow-hidden flex flex-col transition-colors"
-    >
-      {/* Photo Stage with inline multi-angle preview controls */}
+    <article className="surface-card w-full rounded-2xl bg-[#050d1a] border border-white/10 hover:border-[#c9a34a]/45 overflow-hidden flex flex-col">
+      {/* Photo Stage with accessible >=44px controls */}
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-[#071426] group">
         <button
           type="button"
@@ -84,58 +79,50 @@ function VehicleCard({
               decoding="async"
               referrerPolicy="no-referrer"
               onError={() => onImageError(currentPhoto.src)}
-              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
             <JimnyBlueprintGraphic />
           )}
         </button>
 
-        {/* Measured bottom contrast scrim for clean media legibility */}
+        {/* Bottom contrast scrim */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#030812]/85 via-[#030812]/30 to-transparent"
         />
 
-        {/* Quick inline prev/next buttons on multi-photo vehicles */}
+        {/* Accessible 44x44 prev/next buttons for multi-photo vehicles */}
         {totalPhotos > 1 && (
           <>
             <button
               type="button"
               onClick={(e) => handleCycle(e, -1)}
-              aria-label="Angle précédent"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-[#050d1a]/80 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#050d1a] hover:border-[#c9a34a]/60 transition-all cursor-pointer"
+              aria-label={`Angle précédent de ${vehicle.title}`}
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-[#050d1a]/82 border border-white/15 text-white flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#050d1a] hover:border-[#c9a34a]/60 transition-all cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={(e) => handleCycle(e, 1)}
-              aria-label="Angle suivant"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-[#050d1a]/80 border border-white/15 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#050d1a] hover:border-[#c9a34a]/60 transition-all cursor-pointer"
+              aria-label={`Angle suivant de ${vehicle.title}`}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-[#050d1a]/82 border border-white/15 text-white flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#050d1a] hover:border-[#c9a34a]/60 transition-all cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </>
         )}
 
-        {/* Bottom media bar: angle dots + photo count affordance */}
-        <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 pointer-events-none">
+        {/* Bottom media bar: visual progress dots + accessible album trigger */}
+        <div className="absolute inset-x-3 bottom-2 flex items-center justify-between gap-2 pointer-events-none">
           {totalPhotos > 1 ? (
-            <div className="flex items-center gap-1.5 pointer-events-auto">
+            <div aria-hidden="true" className="flex items-center gap-1.5 px-1">
               {photos.map((photo, idx) => (
-                <button
+                <span
                   key={photo.src}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPhotoIdx(idx);
-                  }}
-                  aria-label={`Voir la vue ${idx + 1} sur ${totalPhotos}`}
-                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                    idx === photoIdx
-                      ? 'w-5 bg-[#e6d4a3]'
-                      : 'w-1.5 bg-white/45 hover:bg-white/80'
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === photoIdx ? 'w-5 bg-[#e6d4a3]' : 'w-1.5 bg-white/45'
                   }`}
                 />
               ))}
@@ -147,9 +134,9 @@ function VehicleCard({
           <button
             type="button"
             onClick={() => onOpenAlbum(vehicle, photoIdx)}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-md bg-[#050d1a]/82 backdrop-blur-sm border border-white/15 px-2 py-1 text-[11px] font-mono text-white/95 hover:border-[#c9a34a]/60 transition-colors cursor-pointer tabular-nums"
+            className="pointer-events-auto min-h-[36px] inline-flex items-center gap-1.5 rounded-lg bg-[#050d1a]/88 border border-white/15 px-2.5 py-1.5 text-[11px] font-mono text-white/95 hover:border-[#c9a34a]/60 transition-colors cursor-pointer tabular-nums"
           >
-            <Images className="w-3 h-3 text-[#e6d4a3]" />
+            <Images className="w-3.5 h-3.5 text-[#e6d4a3]" />
             <span>
               {totalPhotos > 1 ? `${photoIdx + 1}/${totalPhotos} vues` : '1 vue'}
             </span>
@@ -157,7 +144,7 @@ function VehicleCard({
         </div>
       </div>
 
-      {/* Card Body — Clean Unboxed Metadata */}
+      {/* Card Body */}
       <div className="p-5 flex-1 flex flex-col justify-between">
         <div>
           <p className="font-mono text-[11px] text-[#e6d4a3] tracking-wider truncate">
@@ -176,14 +163,14 @@ function VehicleCard({
           <button
             type="button"
             onClick={() => onOpenAlbum(vehicle, photoIdx)}
-            className="inline-flex items-center gap-1 font-semibold text-[#e6d4a3] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1 px-1 font-semibold text-[#e6d4a3] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{totalPhotos > 1 ? `Album (${totalPhotos})` : 'Voir'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
-    </SpotlightCard>
+    </article>
   );
 }
 
@@ -263,7 +250,7 @@ function VehicleAlbumModal({
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-4xl rounded-2xl bg-[#050d1a] border border-[#c9a34a]/35 shadow-2xl overflow-hidden my-auto"
           >
@@ -288,7 +275,7 @@ function VehicleAlbumModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer l'album photo"
-                  className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer transition-colors"
+                  className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -309,7 +296,7 @@ function VehicleAlbumModal({
                   initial={{ opacity: 0, scale: 0.985 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.985 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.18 }}
                   referrerPolicy="no-referrer"
                   className="w-full max-h-[60vh] object-contain"
                 />
@@ -321,7 +308,7 @@ function VehicleAlbumModal({
                     type="button"
                     onClick={() => setActiveIndex((prev) => (prev - 1 + total) % total)}
                     aria-label="Photo précédente"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#050d1a]/85 border border-white/15 hover:border-[#c9a34a]/70 text-white flex items-center justify-center cursor-pointer transition-colors"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-[#050d1a]/85 border border-white/15 hover:border-[#c9a34a]/70 text-white flex items-center justify-center cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -329,25 +316,22 @@ function VehicleAlbumModal({
                     type="button"
                     onClick={() => setActiveIndex((prev) => (prev + 1) % total)}
                     aria-label="Photo suivante"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#050d1a]/85 border border-white/15 hover:border-[#c9a34a]/70 text-white flex items-center justify-center cursor-pointer transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl bg-[#050d1a]/85 border border-white/15 hover:border-[#c9a34a]/70 text-white flex items-center justify-center cursor-pointer transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
                 </>
               )}
 
-              {/* Angle Caption Bar */}
               <div className="absolute inset-x-0 bottom-0 px-4 py-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent flex items-center justify-between gap-3 text-xs">
-                <span className="text-white/95 font-medium truncate">
-                  {activePhoto.angle}
-                </span>
+                <span className="text-white/95 font-medium truncate">{activePhoto.angle}</span>
                 <span className="font-mono text-[11px] text-[#e6d4a3] tabular-nums shrink-0 sm:hidden">
                   {activeIndex + 1}/{total}
                 </span>
               </div>
             </div>
 
-            {/* Thumbnail Strip (Multi-angle vehicles) */}
+            {/* Thumbnail Strip */}
             {total > 1 && (
               <div className="px-4 sm:px-6 py-3 bg-[#061121] border-t border-white/10 flex items-center gap-2.5 overflow-x-auto">
                 {vehicle.photos.map((photo, idx) => {
@@ -361,7 +345,7 @@ function VehicleAlbumModal({
                       aria-current={isCurrent ? 'true' : undefined}
                       className={`relative shrink-0 w-20 h-14 sm:w-24 sm:h-16 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
                         isCurrent
-                          ? 'border-[#e6d4a3] opacity-100 scale-[1.02]'
+                          ? 'border-[#e6d4a3] opacity-100'
                           : 'border-white/10 opacity-60 hover:opacity-95'
                       }`}
                     >
@@ -378,24 +362,57 @@ function VehicleAlbumModal({
               </div>
             )}
 
-            {/* Footer Details & Direct Order Conversion CTA */}
-            <div className="px-4 py-4 sm:px-6 bg-[#071426] border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
-                  {vehicle.summary}
-                </p>
-                <p className="font-mono text-[11px] text-[#9fb0c7] mt-1">
-                  Livraison vérifiée · {vehicle.originNote}
-                </p>
+            {/* APICE-inspired Showroom Spec Sheet + Direct Conversion Footer */}
+            <div className="px-4 py-4 sm:px-6 bg-[#071426] border-t border-white/10 space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-3.5 border-b border-white/10 text-xs">
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#9fb0c7]">
+                    Constructeur
+                  </div>
+                  <div className="font-semibold text-white mt-0.5 truncate">{vehicle.brand}</div>
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#9fb0c7]">
+                    Teinte
+                  </div>
+                  <div className="font-semibold text-white mt-0.5 truncate">{vehicle.color}</div>
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#9fb0c7]">
+                    Transit / Plaque
+                  </div>
+                  <div className="font-mono font-semibold text-[#e6d4a3] mt-0.5 truncate tabular-nums">
+                    {vehicle.plate}
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[#9fb0c7]">
+                    Acheminement
+                  </div>
+                  <div className="font-semibold text-white mt-0.5 truncate">
+                    L&apos;shi · Likasi · Kolwezi
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onOrderSimilar(vehicle.brand, getModelOnly(vehicle))}
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span>Commander un modèle similaire</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </button>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
+                    {vehicle.summary}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#9fb0c7] mt-1">
+                    Photographie réelle · Douanes Mokambo &amp; Kasenga
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOrderSimilar(vehicle.brand, getModelOnly(vehicle))}
+                  className="btn-gold-sheen group min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <span>Commander un modèle similaire</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
+              </div>
             </div>
           </m.div>
         </m.div>
@@ -444,9 +461,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
   }, [homeFilter, homeFeaturedVehicles]);
 
   const homeCategoryTotal =
-    homeFilter === 'featured'
-      ? DELIVERED_VEHICLES.length
-      : categoryCounts[homeFilter];
+    homeFilter === 'featured' ? DELIVERED_VEHICLES.length : categoryCounts[homeFilter];
 
   const showroomFilteredVehicles = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -465,7 +480,6 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
     });
   }, [showroomFilter, searchQuery]);
 
-  // Lock body scroll when either Showroom or Album overlay is open
   useEffect(() => {
     if (!showroomOpen && !albumState) return;
     const prevOverflow = document.body.style.overflow;
@@ -475,7 +489,6 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
     };
   }, [showroomOpen, albumState]);
 
-  // Close Showroom on Escape only when Album lightbox isn't open
   useEffect(() => {
     if (!showroomOpen || albumState) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -506,7 +519,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
   };
 
   const homeTabs: Array<{ key: HomeFilter; label: string }> = [
-    { key: 'featured', label: `Sélection phare (${homeFeaturedVehicles.length})` },
+    { key: 'featured', label: `Sélection (${homeFeaturedVehicles.length})` },
     { key: 'berline', label: `Berlines (${categoryCounts.berline})` },
     { key: 'suv', label: `SUV & 4x4 (${categoryCounts.suv})` },
     { key: 'familiale', label: `Familiales (${categoryCounts.familiale})` },
@@ -523,47 +536,29 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
 
   return (
     <>
-      {/* ===================================================================
-          HOMEPAGE CURATED SHOWCASE (#realisations — 6 CARDS MAX, ZERO CLUTTER)
-          =================================================================== */}
       <section
         id="realisations"
-        className="py-20 lg:py-28 px-4 sm:px-6 lg:px-8 bg-[#071426]/60 border-y border-white/10"
+        className="py-16 lg:py-22 px-4 sm:px-6 lg:px-8 bg-[#071426]/60 border-y border-white/10"
       >
         <div className="max-w-7xl mx-auto">
-          {/* Header & Proof Stats */}
-          <div
-            data-reveal-head
-            className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10"
-          >
-            <div>
-              <p className="font-mono text-xs text-[#e6d4a3] tracking-[0.16em]">
-                Preuves de livraisons · Haut-Katanga &amp; Lualaba
+          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-10">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#e6d4a3]">
+                Réalisations clients · Photographies réelles
               </p>
               <h2 className="font-display-wide font-bold text-3xl sm:text-5xl text-white mt-2">
-                Véhicules commandés &amp; livrés
+                Véhicules commandés pour nos clients
               </h2>
-              <div
-                data-reveal-line
-                className="mt-4 h-[2px] w-28 bg-gradient-to-r from-[#c9a34a] to-transparent"
-              />
-              {/* Unboxed quantitative trust line (zero pill clutter) */}
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#cbd5e1] tabular-nums">
-                <span className="inline-flex items-center gap-1.5 text-white font-semibold">
-                  <ShieldCheck className="w-4 h-4 text-[#e6d4a3] shrink-0" />
-                  <span>{DELIVERED_VEHICLES.length} véhicules authentifiés</span>
-                </span>
-                <span aria-hidden="true" className="text-white/30">·</span>
-                <span>{TOTAL_DELIVERY_PHOTOS} photos réelles multi-angles</span>
-                <span aria-hidden="true" className="text-white/30">·</span>
-                <span>Plaques de transit IT YAMBU vérifiables</span>
-              </div>
+              <div className="mt-4 h-[2px] w-24 bg-[#c9a34a]" />
+              <p className="mt-4 text-xs sm:text-sm text-[#cbd5e1] tabular-nums">
+                <strong className="text-white">{DELIVERED_VEHICLES.length} véhicules</strong> ·{' '}
+                {TOTAL_DELIVERY_PHOTOS} photographies multi-angles prises en transit et à réception.
+              </p>
             </div>
 
-            {/* Interactive Category Tabs */}
             <div
               role="group"
-              aria-label="Filtrer les véhicules livrés"
+              aria-label="Filtrer les véhicules par catégorie"
               className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#050d1a] border border-white/10 self-start"
             >
               {homeTabs.map((tab) => {
@@ -573,7 +568,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                     key={tab.key}
                     type="button"
                     onClick={() => setHomeFilter(tab.key)}
-                    className={`relative px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
+                    className={`relative min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
                       active ? 'text-[#050d1a]' : 'text-[#cbd5e1] hover:text-white'
                     }`}
                   >
@@ -581,7 +576,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                       <m.span
                         layoutId="gallery-filter-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] shadow-[0_4px_14px_-4px_rgba(201,163,74,0.65)]"
+                        className="absolute inset-0 rounded-lg bg-[#c9a34a]"
                       />
                     )}
                     <span className="relative z-10">{tab.label}</span>
@@ -591,58 +586,48 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
             </div>
           </div>
 
-          {/* Curated 6-Card Grid (Never overflows the homepage) */}
-          <m.div
-            layout
+          <StaggerGrid
+            key={homeFilter}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            staggerDelay={0.05}
           >
-            <AnimatePresence mode="popLayout">
-              {homeVisibleVehicles.map((vehicle) => (
-                <m.div
-                  key={vehicle.id}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex"
-                >
-                  <VehicleCard
-                    vehicle={vehicle}
-                    onOpenAlbum={handleOpenAlbum}
-                    failedMap={failedMap}
-                    onImageError={handleImageError}
-                  />
-                </m.div>
-              ))}
-            </AnimatePresence>
-          </m.div>
+            {homeVisibleVehicles.map((vehicle) => (
+              <StaggerItem key={vehicle.id} className="flex">
+                <VehicleCard
+                  vehicle={vehicle}
+                  onOpenAlbum={handleOpenAlbum}
+                  failedMap={failedMap}
+                  onImageError={handleImageError}
+                />
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
 
-          {/* Dedicated Full Showroom Invitation Bar */}
+          {/* Showroom CTA bar */}
           <div className="mt-10 rounded-2xl bg-[#050d1a] border border-[#c9a34a]/30 p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs text-[#e6d4a3] tracking-[0.14em] tabular-nums">
-                Showroom complet · {DELIVERED_VEHICLES.length} livraisons clients · 4 catégories
+              <p className="font-mono text-xs text-[#e6d4a3] tracking-[0.12em] tabular-nums">
+                Showroom complet · {DELIVERED_VEHICLES.length} véhicules · 4 catégories
               </p>
               <h3 className="font-display-wide text-xl sm:text-2xl font-bold text-white mt-1.5">
                 {homeFilter === 'featured'
-                  ? `Explorez l'ensemble de nos ${DELIVERED_VEHICLES.length} véhicules déjà livrés`
+                  ? `Consulter les ${DELIVERED_VEHICLES.length} véhicules photographiés`
                   : homeCategoryTotal > HOME_MAX_CARDS
-                    ? `Voir les ${homeCategoryTotal} véhicules livrés en ${VEHICLE_CATEGORY_LABELS[homeFilter]}`
-                    : `Parcourez les ${DELIVERED_VEHICLES.length} dossiers clients de notre showroom`}
+                    ? `Voir les ${homeCategoryTotal} véhicules en ${VEHICLE_CATEGORY_LABELS[homeFilter]}`
+                    : `Parcourir l'ensemble du showroom (${DELIVERED_VEHICLES.length})`}
               </h3>
               <p className="text-xs sm:text-sm text-[#b0bccb] mt-2 leading-relaxed">
-                Pour garder une navigation fluide, nous présentons ici un aperçu sélectionné. Ouvrez le showroom pour filtrer par catégorie, rechercher par marque ou plaque <span className="text-white font-medium">IT YAMBU</span> et inspecter chaque album multi-angles.
+                Ouvrez le showroom complet pour filtrer par catégorie, rechercher une marque ou inspecter chaque album multi-angles.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <MagneticButton
+            <div className="shrink-0">
+              <ActionButton
                 type="button"
                 onClick={() =>
                   openShowroom(homeFilter === 'featured' ? 'all' : homeFilter)
                 }
-                className="group inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] hover:brightness-105 transition-all cursor-pointer whitespace-nowrap"
+                className="btn-gold-sheen group min-h-[44px] inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#050d1a] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LayoutGrid className="w-4 h-4" />
                 <span>
@@ -651,39 +636,36 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                     : `Ouvrir le showroom (${DELIVERED_VEHICLES.length})`}
                 </span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </MagneticButton>
+              </ActionButton>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===================================================================
-          FULL-SCREEN INTERACTIVE SHOWROOM OVERLAY (28 VEHICLES + SEARCH)
-          =================================================================== */}
+      {/* Full-screen Showroom Overlay */}
       <AnimatePresence>
         {showroomOpen && (
           <m.div
             key="showroom-overlay"
             role="dialog"
             aria-modal="true"
-            aria-label="Showroom complet des véhicules livrés"
+            aria-label="Showroom complet des véhicules"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.24 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 z-[55] bg-[#040a15]/96 backdrop-blur-md flex flex-col"
           >
-            {/* Sticky Showroom Toolbar */}
             <div className="shrink-0 bg-[#050d1a] border-b border-[#c9a34a]/25 px-4 sm:px-6 lg:px-8 py-4">
               <div className="max-w-7xl mx-auto">
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="font-mono text-[11px] text-[#e6d4a3] tracking-[0.16em] tabular-nums">
-                      Showroom officiel · {showroomFilteredVehicles.length} sur{' '}
+                    <p className="font-mono text-[11px] text-[#e6d4a3] tracking-[0.14em] tabular-nums">
+                      Showroom · {showroomFilteredVehicles.length} sur{' '}
                       {DELIVERED_VEHICLES.length} véhicules · {TOTAL_DELIVERY_PHOTOS} photos
                     </p>
                     <h2 className="font-display-wide text-lg sm:text-2xl font-bold text-white truncate mt-0.5">
-                      Véhicules achetés &amp; livrés pour nos clients
+                      Véhicules commandés pour nos clients
                     </h2>
                   </div>
 
@@ -691,39 +673,36 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                     type="button"
                     onClick={() => setShowroomOpen(false)}
                     aria-label="Fermer le showroom"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0b2345]/70 hover:border-[#c9a34a]/60 px-3.5 py-2.5 text-xs font-semibold text-white cursor-pointer shrink-0 transition-colors"
+                    className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#0b2345]/70 hover:border-[#c9a34a]/60 px-3.5 py-2.5 text-xs font-semibold text-white cursor-pointer shrink-0 transition-colors"
                   >
                     <X className="w-4 h-4" />
                     <span className="hidden sm:inline">Fermer</span>
                   </button>
                 </div>
 
-                {/* Search + Category Controls */}
                 <div className="mt-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  {/* Search input */}
                   <div className="relative w-full lg:max-w-xs">
                     <Search className="w-4 h-4 text-[#9fb0c7] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Rechercher marque, modèle, plaque IT..."
-                      aria-label="Rechercher un véhicule livré"
-                      className="w-full rounded-xl bg-[#071426] border border-white/15 pl-10 pr-9 py-2.5 text-xs sm:text-sm text-white placeholder:text-[#9fb0c7] focus:border-[#c9a34a] focus:outline-none transition-colors"
+                      placeholder="Rechercher marque, modèle, couleur..."
+                      aria-label="Rechercher un véhicule"
+                      className="w-full min-h-[44px] rounded-xl bg-[#071426] border border-white/15 pl-10 pr-10 py-2.5 text-xs sm:text-sm text-white placeholder:text-[#9fb0c7] focus:border-[#c9a34a] focus:outline-none transition-colors"
                     />
                     {searchQuery && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Effacer la recherche"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-[#9fb0c7] hover:text-white flex items-center justify-center cursor-pointer"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-md text-[#9fb0c7] hover:text-white flex items-center justify-center cursor-pointer"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                   </div>
 
-                  {/* Category Tabs */}
                   <div
                     role="group"
                     aria-label="Filtrer par catégorie dans le showroom"
@@ -736,7 +715,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                           key={tab.key}
                           type="button"
                           onClick={() => setShowroomFilter(tab.key)}
-                          className={`relative px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
+                          className={`relative min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer tabular-nums ${
                             active ? 'text-[#050d1a]' : 'text-[#cbd5e1] hover:text-white'
                           }`}
                         >
@@ -744,7 +723,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                             <m.span
                               layoutId="showroom-filter-pill"
                               transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                              className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3]"
+                              className="absolute inset-0 rounded-lg bg-[#c9a34a]"
                             />
                           )}
                           <span className="relative z-10">{tab.label}</span>
@@ -756,7 +735,6 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
               </div>
             </div>
 
-            {/* Scrollable Vehicle Grid */}
             <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
               <div className="max-w-7xl mx-auto">
                 {showroomFilteredVehicles.length > 0 ? (
@@ -785,7 +763,7 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
                         setSearchQuery('');
                         setShowroomFilter('all');
                       }}
-                      className="mt-5 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] cursor-pointer"
+                      className="mt-5 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#050d1a] cursor-pointer"
                     >
                       Afficher les {DELIVERED_VEHICLES.length} véhicules
                     </button>
@@ -797,9 +775,6 @@ export function DeliveriesShowcase({ onOrderSimilar }: DeliveriesShowcaseProps) 
         )}
       </AnimatePresence>
 
-      {/* ===================================================================
-          MULTI-PHOTO ALBUM LIGHTBOX (KEYBOARD + SWIPE + THUMBNAILS)
-          =================================================================== */}
       <VehicleAlbumModal
         vehicle={albumState?.vehicle ?? null}
         initialIndex={albumState?.initialIndex ?? 0}

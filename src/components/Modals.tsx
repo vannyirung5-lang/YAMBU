@@ -121,7 +121,7 @@ export function WhatsAppModal({
             type="button"
             onClick={onClose}
             aria-label="Fermer la fenêtre"
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer"
+            className="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -211,7 +211,7 @@ export function WhatsAppModal({
             target="_blank"
             rel="noopener noreferrer"
             onClick={onClose}
-            className="btn-sheen inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c9a34a] to-[#e6d4a3] py-3 px-4 text-xs font-bold text-[#050d1a] hover:brightness-105 active:scale-[0.98] transition-all"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#c9a34a] hover:bg-[#d8b45d] py-3 px-4 text-xs font-bold text-[#050d1a] active:scale-[0.98] transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span>WhatsApp (+243 977)</span>
@@ -221,7 +221,7 @@ export function WhatsAppModal({
             target="_blank"
             rel="noopener noreferrer"
             onClick={onClose}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e6d4a3]/35 bg-[#0b2345] py-3 px-4 text-xs font-semibold text-white hover:border-[#e6d4a3] transition-colors"
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#e6d4a3]/35 bg-[#0b2345] py-3 px-4 text-xs font-semibold text-white hover:border-[#e6d4a3] transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             <span>WhatsApp (+243 810)</span>
@@ -346,7 +346,7 @@ export function LegalModal({ open, onClose }: LegalModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Fermer les mentions légales"
-            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer"
+            className="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

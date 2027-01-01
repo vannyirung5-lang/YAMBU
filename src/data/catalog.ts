@@ -48,15 +48,25 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface ReviewItem {
+export interface RentalMediaItem {
+  type: 'image' | 'video';
+  src: string;
+  poster?: string;
+  label: string;
+}
+
+export interface RentalTruckItem {
   id: string;
   name: string;
-  city: string;
-  service: string;
-  rating: number;
-  comment: string;
-  date: string;
-  photos?: string[];
+  brand: string;
+  powerSpec: string;
+  axleConfig: string;
+  conditionNote: string;
+  usage: string;
+  summary: string;
+  formCategory: string;
+  formPrefillNote: string;
+  media: RentalMediaItem[];
 }
 
 export const COMPANY = {
@@ -71,11 +81,20 @@ export const COMPANY = {
     { display: '+243 810 612 956', raw: '243810612956', tel: '+243810612956' },
   ],
   emails: ['yambubusiness@gmail.com', 'yambuclaud@gmail.com'],
-  hours: 'Lun – Sam · 08h00 – 17h30',
+  hours: 'Bureau de Likasi · Contact WhatsApp & téléphone',
 };
 
-export const HERO_VEHICLE_IMAGE =
-  '/src/assets/images/hero_mini_countryman_1798718533524.webp';
+export const HERO_VEHICLE_IMAGE = '/images/deliveries/vw-golf-2.webp';
+
+export const HERO_VEHICLE_META = {
+  src: HERO_VEHICLE_IMAGE,
+  width: 1000,
+  height: 614,
+  plate: 'IT 4918 YAMBU',
+  title: 'Volkswagen Golf · Rouge',
+  caption: 'IT 4918 YAMBU · Photographie réelle en transit',
+  alt: "Volkswagen Golf rouge portant la plaque de transit IT 4918 YAMBU — photographie réelle d'un véhicule importé par YAMBU'S BUSINESS SARL",
+};
 
 export const BRANDS = [
   'Toyota',
@@ -112,47 +131,47 @@ export const MARKETS: MarketItem[] = [
     code: 'AE',
     name: 'Dubaï',
     description:
-      'Hub mondial pour 4x4 tropicalisés, véhicules de direction et éditions premium.',
+      'Plateforme internationale pour 4x4 tropicalisés, véhicules de direction et éditions haut de gamme.',
   },
   {
     num: '04',
     code: 'SG',
     name: 'Singapour',
     description:
-      'Berlines et crossovers urbains récents à faible kilométrage certifié.',
+      'Berlines et crossovers urbains récents soigneusement sélectionnés.',
   },
   {
     num: '05',
     code: 'TH',
     name: 'Thaïlande',
     description:
-      'Référence pour pick-up double cabine et 4x4 robustes tout-terrain.',
+      'Marché de référence pour les pick-up double cabine et 4x4 tout-terrain.',
   },
   {
     num: '06',
     code: 'KR',
     name: 'Corée du Sud',
     description:
-      'SUV familiaux, berlines équipées et utilitaires au rapport qualité-prix optimal.',
+      'SUV familiaux, berlines équipées et utilitaires au rapport qualité-prix compétitif.',
   },
   {
     num: '07',
     code: 'UK',
     name: 'Royaume-Uni',
     description:
-      'Constructeurs européens, SUV de prestige et configurations haut de gamme.',
+      'Constructeurs européens, SUV et configurations haut de gamme.',
   },
   {
     num: '08',
     code: 'ZA',
     name: 'Afrique du Sud',
     description:
-      'Proximité régionale pour 4x4 miniers et flottes professionnelles du Haut-Katanga.',
+      'Proximité régionale pour 4x4 de mission et flottes professionnelles du Katanga.',
   },
 ];
 
 export const VEHICLE_CATEGORY_LABELS: Record<VehicleCategory, string> = {
-  berline: 'Berlines & Prestige',
+  berline: 'Berlines & Compactes',
   suv: 'SUV & 4x4',
   familiale: 'Familiales & MPV',
   utilitaire: 'Camions & Utilitaires',
@@ -160,116 +179,143 @@ export const VEHICLE_CATEGORY_LABELS: Record<VehicleCategory, string> = {
 
 export const DELIVERED_VEHICLES: VehicleItem[] = [
   // =========================================================================
-  // A. BERLINES & PRESTIGE (8 véhicules)
+  // A. BERLINES & COMPACTES (8 véhicules)
   // =========================================================================
   {
-    id: 'mercedes-e200-amg',
-    title: 'Mercedes-Benz Classe E 200 AMG Line',
+    id: 'mercedes-e200',
+    title: 'Mercedes-Benz Classe E 200',
     brand: 'Mercedes-Benz',
     plate: 'IT 8540 YAMBU',
     category: 'berline',
     color: 'Gris Argent',
-    summary:
-      'Berline de direction finition AMG Line avec jantes sport · Sourcée et acheminée pour un client du Haut-Katanga.',
-    originNote: 'Transit Dar es Salaam → Katanga',
-    imageAlt: 'Mercedes-Benz Classe E 200 AMG Line grise — plaque IT 8540 YAMBU',
+    summary: 'Berline gris argent avec jantes alliage · Photographies prises en transit.',
+    originNote: 'Berline · Plaque de transit YAMBU',
+    imageAlt: 'Mercedes-Benz Classe E 200 gris argent — plaque IT 8540 YAMBU',
     featuredOnHome: true,
     photos: [
       {
-        src: '/src/assets/images/deliveries/mercedes-e200-1.webp',
-        angle: 'Vue 3/4 arrière droit · Finition AMG',
+        src: '/images/deliveries/mercedes-e200-1.webp',
+        angle: 'Vue 3/4 arrière droit',
       },
       {
-        src: '/src/assets/images/deliveries/mercedes-e200-2.webp',
-        angle: 'Profil latéral · Jantes alliage sport',
+        src: '/images/deliveries/mercedes-e200-2.webp',
+        angle: 'Profil latéral complet',
       },
     ],
   },
   {
-    id: 'mini-cooper-countryman',
-    title: 'MINI Cooper S Countryman',
+    id: 'mini-countryman',
+    title: 'MINI Countryman',
     brand: 'MINI',
     plate: 'IT 5616 YAMBU',
     category: 'berline',
     color: 'Blanc & Toit Noir',
     summary:
-      'Configuration bicolore avec bandes sport, jantes noires et coques Union Jack · Remise clé en main au client.',
-    originNote: 'Transit Dar es Salaam → Haut-Katanga',
-    imageAlt: 'MINI Cooper S Countryman blanche toit noir — plaque IT 5616 YAMBU',
+      'Carrosserie blanche, toit noir, bandes de capot et jantes noires · Photographies multi-angles.',
+    originNote: 'Compacte bicolore · Plaque de transit YAMBU',
+    imageAlt: 'MINI Countryman blanche à toit noir — plaque IT 5616 YAMBU',
     featuredOnHome: true,
     photos: [
       {
-        src: '/src/assets/images/deliveries/mini-5616-1.webp',
-        angle: 'Vue 3/4 avant gauche · Bandes sport',
+        src: '/images/deliveries/mini-5616-1.webp',
+        angle: 'Vue 3/4 avant gauche · Plaque IT 5616 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/mini-5616-2.webp',
-        angle: 'Face avant · Plaque IT 5616 YAMBU',
+        src: '/images/deliveries/mini-5616-2.webp',
+        angle: 'Face avant complète',
       },
       {
-        src: '/src/assets/images/deliveries/mini-5616-3.webp',
-        angle: 'Vue arrière · Double sortie Cooper S',
+        src: '/images/deliveries/mini-5616-3.webp',
+        angle: 'Vue arrière complète',
       },
     ],
   },
   {
     id: 'volvo-v60-rouge',
-    title: 'Volvo V60 Break Sport DRIVe',
+    title: 'Volvo V60 DRIVe',
     brand: 'Volvo',
     plate: 'IT 7360 YAMBU',
     category: 'berline',
-    color: 'Rouge Passion',
-    summary:
-      'Break sportif scandinave reconnu pour son confort routier et sa sécurité · Importé et dédouané par nos soins.',
-    originNote: 'Livraison clé en main',
-    imageAlt: 'Volvo V60 Break Sport rouge passion — plaque IT 7360 YAMBU',
+    color: 'Rouge',
+    summary: 'Break Volvo V60 rouge, badge arrière DRIVe · Album complet 4 angles.',
+    originNote: 'Break · Plaque de transit YAMBU',
+    imageAlt: 'Volvo V60 DRIVe rouge — plaque IT 7360 YAMBU',
     featuredOnHome: true,
     photos: [
       {
-        src: '/src/assets/images/deliveries/volvo-v60-1.webp',
+        src: '/images/deliveries/volvo-v60-1.webp',
         angle: 'Vue 3/4 avant gauche',
       },
       {
-        src: '/src/assets/images/deliveries/volvo-v60-2.webp',
+        src: '/images/deliveries/volvo-v60-2.webp',
         angle: 'Profil latéral complet',
       },
       {
-        src: '/src/assets/images/deliveries/volvo-v60-3.webp',
+        src: '/images/deliveries/volvo-v60-3.webp',
         angle: 'Face avant · Plaque IT 7360 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/volvo-v60-4.webp',
-        angle: 'Vue arrière · Finition DRIVe',
+        src: '/images/deliveries/volvo-v60-4.webp',
+        angle: 'Vue arrière · Badge V60 DRIVe',
       },
     ],
   },
   {
-    id: 'mercedes-c200-kompressor',
-    title: 'Mercedes-Benz Classe C 200 Kompressor',
+    id: 'vw-golf-rouge',
+    title: 'Volkswagen Golf',
+    brand: 'Volkswagen',
+    plate: 'IT 4918 YAMBU',
+    category: 'berline',
+    color: 'Rouge',
+    summary: 'Compacte Volkswagen Golf rouge à jantes alliage · Album 4 angles.',
+    originNote: 'Compacte · Plaque de transit YAMBU',
+    imageAlt: 'Volkswagen Golf rouge — plaque IT 4918 YAMBU',
+    featuredOnHome: true,
+    photos: [
+      {
+        src: '/images/deliveries/vw-golf-2.webp',
+        angle: 'Vue 3/4 avant droit · Plaque IT 4918 YAMBU',
+      },
+      {
+        src: '/images/deliveries/vw-golf-1.webp',
+        angle: 'Vue 3/4 avant gauche',
+      },
+      {
+        src: '/images/deliveries/vw-golf-3.webp',
+        angle: 'Vue 3/4 arrière',
+      },
+      {
+        src: '/images/deliveries/vw-golf-4.webp',
+        angle: 'Vue arrière complète',
+      },
+    ],
+  },
+  {
+    id: 'mercedes-c200',
+    title: 'Mercedes-Benz Classe C 200',
     brand: 'Mercedes-Benz',
     plate: 'IT 9579 YAMBU',
     category: 'berline',
     color: 'Gris Argent',
-    summary:
-      'Berline élégante et polyvalente · Prise en charge au port de Dar es Salaam et convoi sécurisé vers la RDC.',
-    originNote: 'Corridor Dar es Salaam → Mokambo',
-    imageAlt: 'Mercedes-Benz Classe C 200 Kompressor grise — plaque IT 9579 YAMBU',
+    summary: 'Berline Mercedes-Benz Classe C gris argent · 4 vues extérieures.',
+    originNote: 'Berline · Plaque de transit YAMBU',
+    imageAlt: 'Mercedes-Benz Classe C 200 gris argent — plaque IT 9579 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/mercedes-c200-1.webp',
+        src: '/images/deliveries/mercedes-c200-1.webp',
         angle: 'Face avant · Plaque IT 9579 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/mercedes-c200-2.webp',
-        angle: 'Profil gauche · Carrosserie gris argent',
+        src: '/images/deliveries/mercedes-c200-2.webp',
+        angle: 'Profil gauche',
       },
       {
-        src: '/src/assets/images/deliveries/mercedes-c200-3.webp',
-        angle: 'Vue arrière · Contrôle en transit',
+        src: '/images/deliveries/mercedes-c200-3.webp',
+        angle: 'Vue arrière 3/4',
       },
       {
-        src: '/src/assets/images/deliveries/mercedes-c200-4.webp',
-        angle: 'Vue arrière complète · Préparation livraison',
+        src: '/images/deliveries/mercedes-c200-4.webp',
+        angle: 'Vue arrière complète',
       },
     ],
   },
@@ -280,78 +326,46 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 4637 YAMBU',
     category: 'berline',
     color: 'Gris Métallisé',
-    summary:
-      'Break allemand alliant dynamisme et volume de coffre · Commandé sur cahier des charges client et livré clé en main.',
-    originNote: 'Direction & usage urbain',
+    summary: 'Break BMW Série 3 gris métallisé · 3 angles extérieurs.',
+    originNote: 'Break · Plaque de transit YAMBU',
     imageAlt: 'BMW Série 3 Touring gris métallisé — plaque IT 4637 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/bmw-serie3-1.webp',
+        src: '/images/deliveries/bmw-serie3-1.webp',
         angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/bmw-serie3-2.webp',
-        angle: 'Vue 3/4 avant gauche · Réception client',
+        src: '/images/deliveries/bmw-serie3-2.webp',
+        angle: 'Vue 3/4 avant gauche',
       },
       {
-        src: '/src/assets/images/deliveries/bmw-serie3-3.webp',
-        angle: 'Vue arrière · Hayon Touring',
+        src: '/images/deliveries/bmw-serie3-3.webp',
+        angle: 'Vue arrière',
       },
     ],
   },
   {
-    id: 'vw-golf-tsi',
-    title: 'Volkswagen Golf TSI Sport',
-    brand: 'Volkswagen',
-    plate: 'IT 4918 YAMBU',
-    category: 'berline',
-    color: 'Rouge Sport',
-    summary:
-      'Compacte allemande dynamique avec jantes sport et double sortie d’échappement · Acheminée via Mokambo.',
-    originNote: 'Corridor Mokambo → Likasi',
-    imageAlt: 'Volkswagen Golf TSI Sport rouge — plaque IT 4918 YAMBU',
-    photos: [
-      {
-        src: '/src/assets/images/deliveries/vw-golf-1.webp',
-        angle: 'Vue 3/4 avant gauche · Jantes sport',
-      },
-      {
-        src: '/src/assets/images/deliveries/vw-golf-2.webp',
-        angle: 'Vue 3/4 avant droit · Plaque IT 4918 YAMBU',
-      },
-      {
-        src: '/src/assets/images/deliveries/vw-golf-3.webp',
-        angle: 'Vue 3/4 arrière · Double échappement',
-      },
-      {
-        src: '/src/assets/images/deliveries/vw-golf-4.webp',
-        angle: 'Vue arrière complète',
-      },
-    ],
-  },
-  {
-    id: 'bmw-serie1-120i',
-    title: 'BMW Série 1 120i',
+    id: 'bmw-serie1',
+    title: 'BMW Série 1',
     brand: 'BMW',
     plate: 'IT 5215 YAMBU',
     category: 'berline',
-    color: 'Blanc Alpin',
-    summary:
-      'Compacte premium propulsion · Contrôle mécanique et visuel complet avant remise finale au propriétaire.',
-    originNote: 'Contrôle complet à réception',
-    imageAlt: 'BMW Série 1 120i blanc alpin — plaque IT 5215 YAMBU',
+    color: 'Blanc',
+    summary: 'Compacte BMW Série 1 blanche · 3 photographies extérieures et coffre.',
+    originNote: 'Compacte · Plaque de transit YAMBU',
+    imageAlt: 'BMW Série 1 blanche — plaque IT 5215 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/bmw-serie1-1.webp',
-        angle: 'Vue 3/4 avant · Plaque IT 5215 YAMBU',
+        src: '/images/deliveries/bmw-serie1-1.webp',
+        angle: 'Vue avant · Plaque IT 5215 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/bmw-serie1-2.webp',
+        src: '/images/deliveries/bmw-serie1-2.webp',
         angle: 'Vue 3/4 arrière gauche',
       },
       {
-        src: '/src/assets/images/deliveries/bmw-serie1-3.webp',
-        angle: 'Vérification coffre et équipements',
+        src: '/images/deliveries/bmw-serie1-3.webp',
+        angle: 'Vue arrière & coffre',
       },
     ],
   },
@@ -362,13 +376,12 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 6514 YAMBU',
     category: 'berline',
     color: 'Blanc Nacré',
-    summary:
-      'Berline statutaire japonaise réputée pour son agrément V6 et sa fiabilité · Importée directement du Japon.',
-    originNote: 'Sourcing Japon → Haut-Katanga',
+    summary: 'Berline Toyota Mark X blanc nacré photographiée de face.',
+    originNote: 'Berline · Plaque de transit YAMBU',
     imageAlt: 'Toyota Mark X blanc nacré — plaque IT 6514 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/toyota-markx-1.webp',
+        src: '/images/deliveries/toyota-markx-1.webp',
         angle: 'Face avant · Plaque IT 6514 YAMBU',
       },
     ],
@@ -384,48 +397,67 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 0041 YAMBU',
     category: 'suv',
     color: 'Noir Métallisé',
-    summary:
-      'SUV moderne à transmission intégrale AWD Skyactiv · Confort routier supérieur pour Lubumbashi, Likasi et Kolwezi.',
-    originNote: 'Transmission AWD · Livraison RDC',
+    summary: 'SUV Mazda CX-5 noir métallisé, badge arrière AWD Skyactiv · 3 vues.',
+    originNote: 'SUV AWD · Plaque de transit YAMBU',
     imageAlt: 'Mazda CX-5 AWD Skyactiv noir métallisé — plaque IT 0041 YAMBU',
     featuredOnHome: true,
     photos: [
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-noir-1.webp',
+        src: '/images/deliveries/mazda-cx5-noir-1.webp',
         angle: 'Vue 3/4 avant gauche',
       },
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-noir-2.webp',
+        src: '/images/deliveries/mazda-cx5-noir-2.webp',
         angle: 'Vue 3/4 avant droit · Plaque IT 0041 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-noir-3.webp',
+        src: '/images/deliveries/mazda-cx5-noir-3.webp',
         angle: 'Vue arrière · Badge AWD Skyactiv',
       },
     ],
   },
   {
+    id: 'toyota-rav4-4x4',
+    title: 'Toyota RAV4',
+    brand: 'Toyota',
+    plate: 'IT 1800 YAMBU',
+    category: 'suv',
+    color: 'Noir',
+    summary: 'SUV Toyota RAV4 noir photographié à la sortie du port de Dar es Salaam.',
+    originNote: 'SUV · Sortie port de Dar es Salaam',
+    imageAlt: 'Toyota RAV4 noir — plaque IT 1800 YAMBU',
+    photos: [
+      {
+        src: '/images/deliveries/toyota-rav4-1.webp',
+        angle: 'Vue 3/4 avant gauche · Plaque IT 1800 YAMBU',
+      },
+      {
+        src: '/images/deliveries/toyota-rav4-2.webp',
+        angle: 'Vue 3/4 arrière',
+      },
+    ],
+  },
+  {
     id: 'mazda-cx5-blanc',
-    title: 'Mazda CX-5 Skyactiv',
+    title: 'Mazda CX-5',
     brand: 'Mazda',
     plate: 'IT 1846 YAMBU',
     category: 'suv',
     color: 'Blanc Nacré',
-    summary:
-      'SUV familial économique et élégant · Sourcé au Japon et convoyé avec suivi d’étapes jusqu’à destination.',
-    originNote: 'Sourcing Japon → Haut-Katanga',
+    summary: 'SUV Mazda CX-5 blanc nacré · 3 angles extérieurs.',
+    originNote: 'SUV · Plaque de transit YAMBU',
     imageAlt: 'Mazda CX-5 blanc nacré — plaque IT 1846 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-blanc-1.webp',
+        src: '/images/deliveries/mazda-cx5-blanc-1.webp',
         angle: 'Vue 3/4 avant gauche · Plaque IT 1846 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-blanc-2.webp',
+        src: '/images/deliveries/mazda-cx5-blanc-2.webp',
         angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-blanc-3.webp',
+        src: '/images/deliveries/mazda-cx5-blanc-3.webp',
         angle: 'Vue arrière complète',
       },
     ],
@@ -434,86 +466,61 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     id: 'mazda-cx5-gris',
     title: 'Mazda CX-5',
     brand: 'Mazda',
-    plate: 'SOURCING JAPON',
+    plate: 'TRANSIT YAMBU',
     category: 'suv',
     color: 'Gris Titane',
-    summary:
-      'Modèle très plébiscité par nos clients du Katanga pour sa garde au sol et son confort sur longs trajets.',
-    originNote: 'Corridor Dar es Salaam → RDC',
-    imageAlt: 'Mazda CX-5 gris titane — profil véhicule livré par YAMBU BUSINESS SARL',
+    summary: 'SUV Mazda CX-5 gris titane photographié de profil.',
+    originNote: 'SUV · Importation',
+    imageAlt: "Mazda CX-5 gris titane — profil latéral",
     photos: [
       {
-        src: '/src/assets/images/deliveries/mazda-cx5-gris-1.webp',
+        src: '/images/deliveries/mazda-cx5-gris-1.webp',
         angle: 'Profil latéral gauche',
       },
     ],
   },
   {
-    id: 'nissan-juke-sport',
-    title: 'Nissan Juke Édition Sport',
+    id: 'nissan-juke',
+    title: 'Nissan Juke',
     brand: 'Nissan',
     plate: 'IT 0329 YAMBU',
     category: 'suv',
     color: 'Noir & Accents Rouges',
-    summary:
-      'Crossover urbain au design distinctif avec rétroviseurs rouges et jantes noires · Acheminé depuis Dar es Salaam.',
-    originNote: 'Contrôle complet à réception',
-    imageAlt: 'Nissan Juke Édition Sport noir accents rouges — plaque IT 0329 YAMBU',
+    summary: 'Crossover Nissan Juke noir avec rétroviseurs rouges et jantes noires · 4 vues.',
+    originNote: 'Crossover · Plaque de transit YAMBU',
+    imageAlt: 'Nissan Juke noir avec accents rouges — plaque IT 0329 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/nissan-juke-1.webp',
-        angle: 'Vue 3/4 avant droit · Accents rouges',
+        src: '/images/deliveries/nissan-juke-1.webp',
+        angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/nissan-juke-2.webp',
+        src: '/images/deliveries/nissan-juke-2.webp',
         angle: 'Face avant · Plaque IT 0329 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/nissan-juke-3.webp',
-        angle: 'Vue 3/4 arrière droit · Jantes noires',
+        src: '/images/deliveries/nissan-juke-3.webp',
+        angle: 'Vue 3/4 arrière droit',
       },
       {
-        src: '/src/assets/images/deliveries/nissan-juke-4.webp',
+        src: '/images/deliveries/nissan-juke-4.webp',
         angle: 'Vue 3/4 arrière gauche',
       },
     ],
   },
   {
-    id: 'toyota-rav4-4x4',
-    title: 'Toyota RAV4 4x4',
-    brand: 'Toyota',
-    plate: 'IT 1800 YAMBU',
-    category: 'suv',
-    color: 'Noir',
-    summary:
-      'Valeur sûre de la route congolaise : robustesse mécanique Toyota, garde au sol élevée et entretien facilité.',
-    originNote: 'Sortie port Dar es Salaam → RDC',
-    imageAlt: 'Toyota RAV4 4x4 noir — plaque IT 1800 YAMBU',
-    photos: [
-      {
-        src: '/src/assets/images/deliveries/toyota-rav4-1.webp',
-        angle: 'Vue 3/4 avant gauche · Réception portuaire',
-      },
-      {
-        src: '/src/assets/images/deliveries/toyota-rav4-2.webp',
-        angle: 'Vue 3/4 arrière · Porte-roue de secours',
-      },
-    ],
-  },
-  {
-    id: 'nissan-xtrail-4x4',
-    title: 'Nissan X-Trail 4x4',
+    id: 'nissan-xtrail',
+    title: 'Nissan X-Trail',
     brand: 'Nissan',
     plate: 'IT 9883 YAMBU',
     category: 'suv',
     color: 'Noir',
-    summary:
-      'SUV tout-terrain spacieux conçu pour conjuguer déplacements familiaux et pistes exigeantes du Katanga.',
-    originNote: 'Corridor Dar es Salaam → Mokambo',
-    imageAlt: 'Nissan X-Trail 4x4 noir — plaque IT 9883 YAMBU',
+    summary: 'SUV Nissan X-Trail noir photographié de l’arrière.',
+    originNote: 'SUV · Plaque de transit YAMBU',
+    imageAlt: 'Nissan X-Trail noir — plaque IT 9883 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/nissan-xtrail-1.webp',
+        src: '/images/deliveries/nissan-xtrail-1.webp',
         angle: 'Vue arrière · Plaque IT 9883 YAMBU',
       },
     ],
@@ -525,163 +532,134 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 6316 YAMBU',
     category: 'suv',
     color: 'Gris Argent',
-    summary:
-      'Franchisseur compact à châssis court et transmission intégrale · Parfait pour les axes urbains et chantiers.',
-    originNote: 'Châssis court · Transmission 4x4',
+    summary: '4x4 compact Suzuki Jimny gris argent · 2 vues extérieures.',
+    originNote: '4x4 compact · Plaque de transit YAMBU',
     imageAlt: 'Suzuki Jimny 4x4 gris argent — plaque IT 6316 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/suzuki-jimny-1.webp',
-        angle: 'Profil latéral droit · Station de transit',
+        src: '/images/deliveries/suzuki-jimny-1.webp',
+        angle: 'Profil latéral droit',
       },
       {
-        src: '/src/assets/images/deliveries/suzuki-jimny-2.webp',
+        src: '/images/deliveries/suzuki-jimny-2.webp',
         angle: 'Vue arrière · Plaque IT 6316 YAMBU',
       },
     ],
   },
   {
     id: 'mitsubishi-pajero-mini',
-    title: 'Mitsubishi Pajero Mini 4x4',
+    title: 'Mitsubishi Pajero Mini',
     brand: 'Mitsubishi',
     plate: 'IT 1078 YAMBU',
     category: 'suv',
     color: 'Blanc',
-    summary:
-      'Mini-4x4 agile, fiable et économique · Commandé sur mesure et acheminé avec suivi logistique intégral.',
-    originNote: 'Tout-terrain compact · Japon',
-    imageAlt: 'Mitsubishi Pajero Mini 4x4 blanc — plaque IT 1078 YAMBU',
+    summary: '4x4 compact Mitsubishi Pajero Mini blanc · 3 angles extérieurs.',
+    originNote: '4x4 compact · Plaque de transit YAMBU',
+    imageAlt: 'Mitsubishi Pajero Mini blanc — plaque IT 1078 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/pajero-mini-1.webp',
+        src: '/images/deliveries/pajero-mini-1.webp',
         angle: 'Vue 3/4 avant droit · Plaque IT 1078 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/pajero-mini-2.webp',
+        src: '/images/deliveries/pajero-mini-2.webp',
         angle: 'Vue 3/4 arrière',
       },
       {
-        src: '/src/assets/images/deliveries/pajero-mini-3.webp',
-        angle: 'Vue arrière · Roue de secours',
+        src: '/images/deliveries/pajero-mini-3.webp',
+        angle: 'Vue arrière',
       },
     ],
   },
 
   // =========================================================================
-  // C. FAMILIALES, MPV & VIP (9 véhicules)
+  // C. FAMILIALES & MPV (8 véhicules)
   // =========================================================================
   {
-    id: 'toyota-alphard-vip-blanc',
-    title: 'Toyota Alphard VIP 7 Places',
+    id: 'toyota-alphard-blanc',
+    title: 'Toyota Alphard',
     brand: 'Toyota',
-    plate: 'IT 7682 YAMBU',
+    plate: 'TRANSIT YAMBU',
     category: 'familiale',
     color: 'Blanc Nacré',
-    summary:
-      'Monospace grand luxe 7 places prisé des familles et dirigeants · Confort salon et livraison clé en main.',
-    originNote: 'VIP 7 Places · Sourcing Japon',
-    imageAlt: 'Toyota Alphard VIP blanc nacré — plaque IT 7682 YAMBU',
-    featuredOnHome: true,
+    summary: 'Monospace Toyota Alphard blanc nacré · 2 angles extérieurs.',
+    originNote: 'Monospace · Transit Dar es Salaam',
+    imageAlt: 'Toyota Alphard blanc nacré en transit',
     photos: [
       {
-        src: '/src/assets/images/deliveries/alphard-blanc-1.webp',
-        angle: 'Vue 3/4 avant droit · Plaque IT 7682 YAMBU',
+        src: '/images/deliveries/alphard-blanc-1.webp',
+        angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/alphard-blanc-2.webp',
+        src: '/images/deliveries/alphard-blanc-2.webp',
         angle: 'Vue 3/4 arrière',
       },
     ],
   },
   {
     id: 'ssangyong-korando-turismo',
-    title: 'SsangYong Korando Turismo GT',
+    title: 'SsangYong Korando Turismo',
     brand: 'SsangYong',
-    plate: 'IT 7682 YAMBU',
+    plate: 'TRANSIT YAMBU',
     category: 'familiale',
     color: 'Noir',
-    summary:
-      'Grand monospace 7 à 9 places importé de Corée du Sud · Idéal pour les délégations d’entreprises et voyages familiaux.',
-    originNote: 'Sourcing Corée du Sud · 7–9 Places',
-    imageAlt: 'SsangYong Korando Turismo GT noir — véhicule livré par YAMBU BUSINESS SARL',
+    summary: 'Grand monospace SsangYong Korando Turismo noir · 3 vues extérieures.',
+    originNote: 'Monospace · Transit Dar es Salaam',
+    imageAlt: 'SsangYong Korando Turismo noir',
     photos: [
       {
-        src: '/src/assets/images/deliveries/ssangyong-turismo-1.webp',
+        src: '/images/deliveries/ssangyong-turismo-1.webp',
         angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/ssangyong-turismo-2.webp',
-        angle: 'Face avant · Plaque IT 7682 YAMBU',
+        src: '/images/deliveries/ssangyong-turismo-2.webp',
+        angle: 'Face avant',
       },
       {
-        src: '/src/assets/images/deliveries/ssangyong-turismo-3.webp',
+        src: '/images/deliveries/ssangyong-turismo-3.webp',
         angle: 'Vue arrière complète',
       },
     ],
   },
   {
-    id: 'toyota-alphard-gris',
-    title: 'Toyota Alphard Executive',
-    brand: 'Toyota',
-    plate: 'IT 6070 TSHAMA',
-    category: 'familiale',
-    color: 'Gris Argent',
-    summary:
-      'Monospace haut de gamme importé du Japon avec habitacle spacieux et portes coulissantes électriques.',
-    originNote: 'Sourcing Japon → Katanga',
-    imageAlt: 'Toyota Alphard gris argent — véhicule livré par YAMBU BUSINESS SARL',
-    photos: [
-      {
-        src: '/src/assets/images/deliveries/alphard-gris-1.webp',
-        angle: 'Face avant · Contrôle de transit',
-      },
-      {
-        src: '/src/assets/images/deliveries/alphard-gris-2.webp',
-        angle: 'Vue arrière · Plaque IT 6070 TSHAMA',
-      },
-    ],
-  },
-  {
     id: 'toyota-wish-noir',
-    title: 'Toyota Wish 7 Places',
+    title: 'Toyota Wish',
     brand: 'Toyota',
     plate: 'IT 0356 YAMBU',
     category: 'familiale',
     color: 'Noir',
-    summary:
-      'Familiale 7 places fiable et sobre · Acheminée depuis le port de Dar es Salaam jusqu’au Haut-Katanga.',
-    originNote: 'Familiale 7 Places · Japon',
-    imageAlt: 'Toyota Wish 7 places noir — plaque IT 0356 YAMBU',
+    summary: 'Familiale Toyota Wish noire · 2 vues avant.',
+    originNote: 'Familiale · Plaque de transit YAMBU',
+    imageAlt: 'Toyota Wish noir — plaque IT 0356 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/toyota-wish-1.webp',
+        src: '/images/deliveries/toyota-wish-1.webp',
         angle: 'Vue 3/4 avant droit · Plaque IT 0356 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/toyota-wish-2.webp',
+        src: '/images/deliveries/toyota-wish-2.webp',
         angle: 'Face avant complète',
       },
     ],
   },
   {
     id: 'toyota-noah-blanc',
-    title: 'Toyota Noah Familiale',
+    title: 'Toyota Noah',
     brand: 'Toyota',
     plate: 'IT 6386 YAMBU',
     category: 'familiale',
     color: 'Blanc',
-    summary:
-      'Monospace 8 places modulaire reconnu pour son endurance mécanique et la disponibilité des pièces au Katanga.',
-    originNote: 'Transit Dar es Salaam → RDC',
-    imageAlt: 'Toyota Noah familiale blanc — plaque IT 6386 YAMBU',
+    summary: 'Monospace Toyota Noah blanc · Vues avant et arrière.',
+    originNote: 'Monospace · Plaque de transit YAMBU',
+    imageAlt: 'Toyota Noah blanc — plaque IT 6386 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/toyota-noah-1.webp',
+        src: '/images/deliveries/toyota-noah-1.webp',
         angle: 'Vue 3/4 avant gauche · Plaque IT 6386 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/toyota-noah-2.webp',
-        angle: 'Vue arrière complète · Plaque IT 6386 YAMBU',
+        src: '/images/deliveries/toyota-noah-2.webp',
+        angle: 'Vue arrière complète',
       },
     ],
   },
@@ -692,21 +670,20 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 6238 YAMBU',
     category: 'familiale',
     color: 'Gris Argent',
-    summary:
-      'Citadine familiale à porte coulissante très appréciée pour sa consommation réduite et sa facilité d’entretien.',
-    originNote: 'Livraison client Haut-Katanga',
+    summary: 'Citadine familiale Toyota Raum gris argent · 3 vues extérieures.',
+    originNote: 'Familiale · Plaque de transit YAMBU',
     imageAlt: 'Toyota Raum gris argent — plaque IT 6238 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/raum-gris-1.webp',
+        src: '/images/deliveries/raum-gris-1.webp',
         angle: 'Vue 3/4 avant droit · Plaque IT 6238 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/raum-gris-2.webp',
+        src: '/images/deliveries/raum-gris-2.webp',
         angle: 'Vue 3/4 avant gauche',
       },
       {
-        src: '/src/assets/images/deliveries/raum-gris-3.webp',
+        src: '/images/deliveries/raum-gris-3.webp',
         angle: 'Vue 3/4 arrière droit',
       },
     ],
@@ -718,21 +695,20 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 6816 YAMBU',
     category: 'familiale',
     color: 'Bleu Glacier',
-    summary:
-      'Exemplaire livré en finition Bleu Glacier · Contrôle au départ portuaire et acheminement sécurisé via Mokambo.',
-    originNote: 'Corridor Dar es Salaam → Mokambo',
+    summary: 'Toyota Raum bleu glacier · 3 angles extérieurs.',
+    originNote: 'Familiale · Plaque de transit YAMBU',
     imageAlt: 'Toyota Raum bleu glacier — plaque IT 6816 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/raum-glacier-1.webp',
+        src: '/images/deliveries/raum-glacier-1.webp',
         angle: 'Vue 3/4 avant droit · Plaque IT 6816 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/raum-glacier-2.webp',
+        src: '/images/deliveries/raum-glacier-2.webp',
         angle: 'Vue 3/4 avant gauche',
       },
       {
-        src: '/src/assets/images/deliveries/raum-glacier-3.webp',
+        src: '/images/deliveries/raum-glacier-3.webp',
         angle: 'Vue arrière complète',
       },
     ],
@@ -744,17 +720,16 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 0634 YAMBU',
     category: 'familiale',
     color: 'Bleu Ciel',
-    summary:
-      'Compacte urbaine économique et spacieuse · Commandée directement au Japon et livrée au client sans intermédiaire.',
-    originNote: 'Sourcing Japon → Likasi',
+    summary: 'Toyota Raum bleu ciel · Vues avant et arrière.',
+    originNote: 'Familiale · Plaque de transit YAMBU',
     imageAlt: 'Toyota Raum bleu ciel — plaque IT 0634 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/raum-bleu-ciel-1.webp',
+        src: '/images/deliveries/raum-bleu-ciel-1.webp',
         angle: 'Face avant · Plaque IT 0634 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/raum-bleu-ciel-2.webp',
+        src: '/images/deliveries/raum-bleu-ciel-2.webp',
         angle: 'Vue 3/4 arrière',
       },
     ],
@@ -766,24 +741,23 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 2644 YAMBU',
     category: 'familiale',
     color: 'Blanc',
-    summary:
-      'Réceptionnée au port de Dar es Salaam avec immatriculation de transit YAMBU pour acheminement vers la RDC.',
-    originNote: 'Sortie port Dar es Salaam',
-    imageAlt: 'Toyota Raum blanc — plaque IT 2644 YAMBU',
+    summary: 'Toyota Raum blanche photographiée à la sortie du port de Dar es Salaam.',
+    originNote: 'Familiale · Sortie port de Dar es Salaam',
+    imageAlt: 'Toyota Raum blanche — plaque IT 2644 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/raum-blanc-1.webp',
-        angle: 'Vue 3/4 avant · Sortie port Dar es Salaam',
+        src: '/images/deliveries/raum-blanc-1.webp',
+        angle: 'Vue 3/4 avant',
       },
       {
-        src: '/src/assets/images/deliveries/raum-blanc-2.webp',
+        src: '/images/deliveries/raum-blanc-2.webp',
         angle: 'Face avant · Plaque IT 2644 YAMBU',
       },
     ],
   },
 
   // =========================================================================
-  // D. CAMIONS BENNE & UTILITAIRES PRO (3 véhicules)
+  // D. CAMIONS & UTILITAIRES (2 véhicules)
   // =========================================================================
   {
     id: 'mitsubishi-fuso-fighter',
@@ -792,27 +766,26 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'FK727D · JAPON',
     category: 'utilitaire',
     color: 'Blanc & Benne Basculante',
-    summary:
-      'Camion benne poids lourd importé du Japon pour les chantiers BTP, terrassements et opérations minières du Katanga.',
-    originNote: 'Poids Lourd · Chantiers BTP & Mines',
-    imageAlt: 'Camion Mitsubishi Fuso Fighter Benne import Japon — YAMBU BUSINESS SARL',
+    summary: 'Camion benne Mitsubishi Fuso Fighter blanc à roues jumelées · 4 vues.',
+    originNote: 'Poids lourd benne · Importation Japon',
+    imageAlt: 'Camion benne Mitsubishi Fuso Fighter blanc',
     featuredOnHome: true,
     photos: [
       {
-        src: '/src/assets/images/deliveries/fuso-fighter-1.webp',
+        src: '/images/deliveries/fuso-fighter-1.webp',
         angle: 'Vue 3/4 avant droit · Cabine et benne',
       },
       {
-        src: '/src/assets/images/deliveries/fuso-fighter-2.webp',
-        angle: 'Face avant cabine Fuso Fighter',
+        src: '/images/deliveries/fuso-fighter-2.webp',
+        angle: 'Face avant cabine',
       },
       {
-        src: '/src/assets/images/deliveries/fuso-fighter-3.webp',
+        src: '/images/deliveries/fuso-fighter-3.webp',
         angle: 'Vue 3/4 arrière · Benne basculante',
       },
       {
-        src: '/src/assets/images/deliveries/fuso-fighter-4.webp',
-        angle: 'Vue arrière · Essieu roues jumelées',
+        src: '/images/deliveries/fuso-fighter-4.webp',
+        angle: 'Vue arrière · Essieu jumelé',
       },
     ],
   },
@@ -823,44 +796,21 @@ export const DELIVERED_VEHICLES: VehicleItem[] = [
     plate: 'IT 0395 YAMBU',
     category: 'utilitaire',
     color: 'Blanc',
-    summary:
-      'Camion benne polyvalent très recherché par les entrepreneurs de Lubumbashi, Likasi et Kolwezi pour le transport de matériaux.',
-    originNote: 'Utilitaire BTP · Transit Dar → RDC',
+    summary: 'Camion benne Mitsubishi Canter blanc · 3 angles extérieurs.',
+    originNote: 'Utilitaire benne · Plaque de transit YAMBU',
     imageAlt: 'Mitsubishi Canter Benne blanc — plaque IT 0395 YAMBU',
     photos: [
       {
-        src: '/src/assets/images/deliveries/mitsubishi-canter-1.webp',
+        src: '/images/deliveries/mitsubishi-canter-1.webp',
         angle: 'Vue 3/4 avant gauche · Plaque IT 0395 YAMBU',
       },
       {
-        src: '/src/assets/images/deliveries/mitsubishi-canter-2.webp',
+        src: '/images/deliveries/mitsubishi-canter-2.webp',
         angle: 'Vue 3/4 avant droit',
       },
       {
-        src: '/src/assets/images/deliveries/mitsubishi-canter-3.webp',
+        src: '/images/deliveries/mitsubishi-canter-3.webp',
         angle: 'Face avant complète',
-      },
-    ],
-  },
-  {
-    id: 'honda-acty-4wd',
-    title: 'Honda Acty Attack 4WD',
-    brand: 'Honda',
-    plate: 'IT 1536 NORBERT-TK',
-    category: 'utilitaire',
-    color: 'Blanc',
-    summary:
-      'Mini pick-up utilitaire 4x4 à plateau rabattable · Idéal pour l’agriculture, la logistique de proximité et les dépôts.',
-    originNote: 'Mini Pick-up 4WD · Japon',
-    imageAlt: 'Honda Acty Attack 4WD mini pick-up blanc — livraison YAMBU BUSINESS SARL',
-    photos: [
-      {
-        src: '/src/assets/images/deliveries/honda-acty-1.webp',
-        angle: 'Vue 3/4 avant droit · Plateau utilitaire',
-      },
-      {
-        src: '/src/assets/images/deliveries/honda-acty-2.webp',
-        angle: 'Vue 3/4 avant gauche',
       },
     ],
   },
@@ -876,32 +826,36 @@ export const CORRIDOR_STEPS: CorridorStep[] = [
     index: 0,
     tag: 'Étape 01 · Tanzanie',
     title: 'Port de Dar es Salaam',
-    shortLabel: 'Étape 01 · Port de Dar es Salaam',
-    description: 'Réception maritime, inspection au port et prise en charge logistique du véhicule.',
+    shortLabel: '01 · Port de Dar es Salaam',
+    description:
+      'Réception au port, contrôle visuel et prise en charge logistique du véhicule.',
     targetT: 0.03,
   },
   {
     index: 1,
     tag: 'Étape 02 · Corridor',
     title: 'Transit International',
-    shortLabel: 'Étape 02 · Transit International',
-    description: 'Acheminement routier sécurisé et suivi régulier avec notre équipe.',
-    targetT: 0.28,
+    shortLabel: '02 · Transit International',
+    description:
+      'Acheminement routier organisé avec suivi régulier par notre équipe.',
+    targetT: 0.26,
   },
   {
     index: 2,
-    tag: 'Étape 03 · Frontière',
-    title: 'Douane de Mokambo',
-    shortLabel: 'Étape 03 · Douane de Mokambo',
-    description: 'Passage frontalier et accompagnement des formalités administratives prévues.',
-    targetT: 0.46,
+    tag: 'Étape 03 · Douanes',
+    title: 'Mokambo & Kasenga',
+    shortLabel: '03 · Douanes Mokambo & Kasenga',
+    description:
+      'Passage frontalier via les postes douaniers de Mokambo ou Kasenga et suivi des formalités.',
+    targetT: 0.48,
   },
   {
     index: 3,
-    tag: 'Étape 04 · RDC',
+    tag: 'Étape 04 · Acheminement RDC',
     title: 'Lubumbashi · Likasi · Kolwezi',
-    shortLabel: 'Étape 04 · Lubumbashi, Likasi & Kolwezi',
-    description: 'Remise finale clé en main dans votre ville de destination.',
+    shortLabel: '04 · Lubumbashi, Likasi & Kolwezi',
+    description:
+      'Acheminement sécurisé et remise du véhicule à Lubumbashi, Likasi ou Kolwezi.',
     targetT: 0.85,
   },
 ];
@@ -911,123 +865,193 @@ export const PART_CATEGORIES: PartCategory[] = [
     num: '01',
     name: 'Moteur',
     examples: 'Injecteurs, turbos, culasses, courroies.',
-    imageSrc: '/src/assets/images/part_engine_turbo_1798722266984.webp',
+    imageSrc: '/images/parts/part_engine_turbo_1798722266984.webp',
   },
   {
     num: '02',
     name: 'Freinage',
     examples: 'Disques, plaquettes, étriers, capteurs ABS.',
-    imageSrc: '/src/assets/images/part_brakes_disc_1798722265414.webp',
+    imageSrc: '/images/parts/part_brakes_disc_1798722265414.webp',
   },
   {
     num: '03',
     name: 'Suspension',
     examples: 'Amortisseurs, triangles, rotules, silentblocs.',
-    imageSrc: '/src/assets/images/part_suspension_coil_1798722268187.webp',
+    imageSrc: '/images/parts/part_suspension_coil_1798722268187.webp',
   },
   {
     num: '04',
     name: 'Transmission',
     examples: 'Boîtes, embrayages, cardans, ponts.',
-    imageSrc: '/src/assets/images/part_transmission_gear_1798722267139.webp',
+    imageSrc: '/images/parts/part_transmission_gear_1798722267139.webp',
   },
   {
     num: '05',
     name: 'Électricité',
     examples: 'Alternateurs, démarreurs, sondes, calculateurs.',
+    imageSrc: '/images/parts/part_electric_alternator.webp',
     visualKey: 'electric',
   },
   {
     num: '06',
     name: 'Filtration',
     examples: 'Filtres huile, air, carburant et kits d’entretien.',
-    imageSrc: '/src/assets/images/part_filtration_kit_1798722268292.webp',
+    imageSrc: '/images/parts/part_filtration_kit_1798722268292.webp',
   },
   {
     num: '07',
-    name: 'Accessoires',
-    examples: 'Optiques, carrosserie et équipements extérieurs.',
+    name: 'Optiques & Accessoires',
+    examples: 'Phares LED/halogène, feux, carrosserie et équipements extérieurs.',
+    imageSrc: '/images/parts/part_headlight_optic.webp',
     visualKey: 'accessories',
+  },
+];
+
+export const RENTAL_TRUCKS: RentalTruckItem[] = [
+  {
+    id: 'shacman-f3000-400',
+    name: 'SHACMAN F3000 400 · Benne 8×4',
+    brand: 'SHACMAN',
+    powerSpec: '400 ch · Benne lourde',
+    axleConfig: '8×4 · Double essieu directeur',
+    conditionNote: 'Flotte neuve · Cabine sous protection',
+    usage: 'Mines, carrières & grands travaux',
+    summary:
+      'Camions bennes SHACMAN F3000 400 neufs disponibles en location courte ou longue durée pour vos chantiers miniers et travaux publics.',
+    formCategory: 'Camion Benne 8x4 (SHACMAN F3000 / HOWO 371)',
+    formPrefillNote: 'Demande de location Camion Benne 8x4 SHACMAN F3000 400 (Likasi / Lubumbashi / Kolwezi).',
+    media: [
+      {
+        type: 'video',
+        src: '/videos/rentals/shacman-f3000-tour.mp4',
+        poster: '/images/rentals/shacman-f3000-1.webp',
+        label: 'Vidéo · Présentation extérieure & cabine neuve',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/shacman-f3000-1.webp',
+        label: 'Face avant SHACMAN F3000 400 & flotte',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/shacman-f3000-2.webp',
+        label: 'Profil latéral 400 · Double essieu & benne',
+      },
+      {
+        type: 'video',
+        src: '/videos/rentals/shacman-f3000-poste.mp4',
+        poster: '/images/rentals/shacman-f3000-3.webp',
+        label: 'Vidéo · Poste de conduite & tableau de bord',
+      },
+      {
+        type: 'video',
+        src: '/videos/rentals/shacman-f3000-cabine.mp4',
+        poster: '/images/rentals/shacman-f3000-4.webp',
+        label: 'Vidéo · Habitacle neuf sous plastique',
+      },
+    ],
+  },
+  {
+    id: 'sinotruk-howo-371',
+    name: 'SINOTRUK HOWO 371 · Benne 8×4',
+    brand: 'SINOTRUK HOWO',
+    powerSpec: '371 ch · Conduite à gauche (LHD)',
+    axleConfig: '8×4 · Double essieu jumelé',
+    conditionNote: 'Prêt au chantier · Benne renforcée',
+    usage: 'Transport minerais, remblais & BTP',
+    summary:
+      'Camion benne lourd SINOTRUK HOWO 371 (CNHTC) en configuration 8×4 LHD, conçu pour l’évacuation de matériaux et missions intensives au Katanga.',
+    formCategory: 'Camion Benne 8x4 (SHACMAN F3000 / HOWO 371)',
+    formPrefillNote: 'Demande de location Camion Benne 8x4 SINOTRUK HOWO 371 LHD (Likasi / Lubumbashi / Kolwezi).',
+    media: [
+      {
+        type: 'image',
+        src: '/images/rentals/howo-371-1.webp',
+        label: 'Vue 3/4 avant droit · HOWO SINOTRUK 371',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/howo-371-2.webp',
+        label: 'Vue 3/4 avant gauche · Configuration 8×4 LHD',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/howo-371-3.webp',
+        label: 'Face avant complète & cabine',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/howo-371-4.webp',
+        label: 'Vue 3/4 arrière · Benne lourde & essieux jumelés',
+      },
+      {
+        type: 'image',
+        src: '/images/rentals/howo-371-5.webp',
+        label: 'Vue arrière complète de la benne',
+      },
+    ],
   },
 ];
 
 export const RENTAL_OPTIONS = [
   {
     num: '01',
-    label: 'Direction',
-    title: 'Berlines & VIP',
-    description: 'Rendez-vous d’affaires et déplacements urbains à Likasi et Lubumbashi.',
+    label: 'Mines & BTP',
+    title: 'Camions Bennes 8×4',
+    description:
+      'SHACMAN F3000 400 et SINOTRUK HOWO 371 pour chantiers, carrières et sites miniers.',
   },
   {
     num: '02',
     label: 'Missions',
     title: 'SUV & 4x4',
-    description: 'Axes interurbains, chantiers et sites miniers du Haut-Katanga et du Lualaba.',
+    description:
+      'Axes interurbains, chantiers et déplacements professionnels entre Likasi, Lubumbashi et Kolwezi.',
   },
   {
     num: '03',
-    label: 'Groupes',
-    title: 'MPV 7–9 Places',
-    description: 'Confort spacieux pour délégations d’entreprises, transferts aéroport et familles.',
+    label: 'Direction',
+    title: 'Berlines & MPV',
+    description:
+      'Berlines VIP et MPV 7–9 places pour délégations d’entreprises, transferts et familles.',
   },
   {
     num: '04',
-    label: 'Flexibilité',
-    title: 'Avec ou sans chauffeur',
-    description: 'Formules courte ou longue durée sur devis transparent établi à l’avance.',
+    label: 'Sur étude',
+    title: 'Contrats flexibles',
+    description:
+      'Location journalière, mensuelle ou par projet, avec ou sans chauffeur, sur devis officiel.',
   },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
     question:
-      'Comment commander un véhicule depuis le Japon, Dubaï ou la Chine vers Lubumbashi, Likasi ou Kolwezi ?',
+      'Comment commander un véhicule depuis le Japon, Dubaï ou la Chine vers la RDC ?',
     answer:
-      "YAMBU'S BUSINESS SARL recherche et commande votre véhicule sur 8 marchés internationaux selon votre budget, coordonne le transit maritime jusqu'au port de Dar es Salaam puis l'acheminement routier via la douane de Mokambo jusqu'à Lubumbashi, Likasi et Kolwezi. Vous pouvez joindre des photos du modèle souhaité directement dans notre formulaire de commande.",
+      "YAMBU'S BUSINESS SARL recherche votre véhicule sur 8 marchés internationaux selon votre cahier des charges, puis coordonne son acheminement depuis le port de Dar es Salaam via les douanes de Mokambo ou Kasenga jusqu'à Lubumbashi, Likasi et Kolwezi. Vous pouvez joindre des photos du modèle souhaité dans notre formulaire.",
   },
   {
     question:
-      'Comment se déroule le transit depuis le port de Dar es Salaam via la douane de Mokambo ?',
+      'Comment se déroule le transit depuis Dar es Salaam via Mokambo ou Kasenga ?',
     answer:
-      "Dès l'accostage au port de Dar es Salaam, notre équipe procède à la réception, au contrôle visuel avec photos et à la pose de la plaque de transit IT YAMBU. Le véhicule est ensuite acheminé par la route jusqu'à la frontière de Mokambo pour les formalités douanières avant remise clé en main à Lubumbashi, Likasi ou Kolwezi.",
+      "À l'arrivée au port de Dar es Salaam, notre équipe organise la réception, le contrôle visuel et l'acheminement routier jusqu'aux postes douaniers de Mokambo ou Kasenga pour les formalités, puis la livraison à Lubumbashi, Likasi ou Kolwezi.",
   },
   {
     question: "Quels moyens de paiement accepte YAMBU'S BUSINESS SARL ?",
     answer:
-      "Les règlements s'effectuent exclusivement sur facture officielle après validation de votre devis : virements bancaires SWIFT, cartes Visa et Mastercard, ainsi que Mobile Money (M-Pesa, Airtel Money, Orange Money) en USD ou CDF, avec reçu vérifiable.",
-  },
-  {
-    question: 'Comment commander une pièce de rechange exacte ou envoyer une photo/VIN ?',
-    answer:
-      "Indiquez la marque, le modèle, l'année et idéalement le numéro de châssis (VIN) dans notre formulaire Pièces, en joignant la photo de la pièce ou de la carte grise. Notre équipe confirme la référence constructeur exacte, le prix et le délai avant toute facturation.",
+      "Aucun paiement n'est prélevé sur ce site. Les règlements se font sur facture officielle après validation du devis par Mobile Money (M-Pesa, Airtel Money, Orange Money), virement bancaire ou espèces au bureau de Likasi, en USD ou CDF.",
   },
   {
     question:
-      'Proposez-vous la location de 4x4, SUV et MPV à Likasi, Lubumbashi et Kolwezi ?',
+      'Comment commander une pièce de rechange en évitant les erreurs de compatibilité ?',
     answer:
-      "Oui. Nous mettons à disposition des berlines de direction, SUV/4x4 pour missions et sites miniers ainsi que des MPV 7 à 9 places avec ou sans chauffeur, en courte ou longue durée dans tout le Haut-Katanga et le Lualaba, sur devis transparent.",
-  },
-];
-
-export const DEFAULT_REVIEWS: ReviewItem[] = [
-  {
-    id: 'rev-1',
-    name: 'Patrick M.',
-    city: 'Lubumbashi',
-    service: 'Achat véhicule',
-    rating: 5,
-    comment:
-      "Suivi clair depuis la sélection du véhicule jusqu'à sa réception à Lubumbashi. Équipe sérieuse et joignable à chaque étape.",
-    date: 'Client vérifié',
+      "Renseignez la marque, le modèle, l'année et idéalement le numéro de châssis (VIN) dans notre formulaire Pièces, en joignant une photo de la pièce ou de la carte grise. Nous vérifions la référence avant de vous transmettre le devis et le délai.",
   },
   {
-    id: 'rev-2',
-    name: 'Christian K.',
-    city: 'Likasi',
-    service: 'Transport',
-    rating: 5,
-    comment:
-      "Acheminement fluide depuis le port de Dar es Salaam via Mokambo sans mauvaise surprise sur les délais annoncés.",
-    date: 'Client vérifié',
+    question:
+      'Peut-on joindre des photos ou documents PDF lors d’une demande ?',
+    answer:
+      "Oui. Chaque formulaire (commande véhicule, transport, pièces, location ou autre dossier) permet de préparer jusqu'à 4 photos ou fichiers PDF, récapitulés automatiquement pour votre envoi sur WhatsApp ou par e-mail.",
   },
 ];
